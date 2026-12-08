@@ -13,10 +13,23 @@ export async function apiRequest(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...config,
-    headers,
-  });
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...config,
+      headers,
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        "No pudimos conectar con el servidor. Verificá tu conexión e intentá nuevamente.",
+        { cause: error }
+      );
+    }
+
+    throw error;
+  }
 
   const data =
     response.status === 204

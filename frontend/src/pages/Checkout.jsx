@@ -159,8 +159,10 @@ function Checkout() {
 
     setErrorGeneral("");
 
-    if (!validarCarrito()) return;
-    if (!validarFormulario()) return;
+    if (!validarCarrito() || !validarFormulario()) {
+      setDatosValidados(false);
+      return;
+    }
 
     pedidoEnProceso.current = true;
     setProcesando(true);
@@ -220,6 +222,7 @@ function Checkout() {
       });
 
     } catch (error) {
+      setDatosValidados(false);
       setErrorGeneral(
         error.message || "No se pudo confirmar el pedido."
       );
@@ -391,7 +394,7 @@ function Checkout() {
             </p>
           )}
 
-          {datosValidados && (
+          {datosValidados && !errorGeneral && (
             <div className="checkout-confirmacion">
               <h2>Paso 3 — Confirmar pedido</h2>
 
