@@ -17,6 +17,17 @@ import { registrarEvento } from "../services/trackingService";
 // API desactivada hasta que Backend esté disponible.
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
 
+const USOS = {
+  OFFICE: "Trabajo",
+  ESTUDIO: "Estudio",
+  GAMING: "Gaming",
+};
+
+function normalizarUso(valor) {
+  const uso = String(valor ?? "").trim().toUpperCase();
+  return Object.hasOwn(USOS, uso) ? uso : "";
+}
+
 function normalizarFiltro(valor) {
   return String(valor ?? "").trim().toLowerCase();
 }
@@ -72,6 +83,12 @@ function Productos() {
   const [productos, setProductos] = useState(
     USAR_API ? [] : productosDemo
   );
+
+  const uso = normalizarUso(searchParams.get("uso"));
+
+  const mostrarFiltroUso =
+    Boolean(uso) ||
+    productos.some(p => normalizarUso(p.uso));
 
   const busqueda = searchParams.get("busqueda") || "";
   const marca = normalizarFiltro(searchParams.get("marca"));
@@ -175,7 +192,7 @@ function Productos() {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
-      ["categoria", "marca", "color", "busqueda", "precioMin", "precioMax", "orden"].forEach(
+      ["categoria", "uso", "marca", "color", "busqueda", "precioMin", "precioMax", "orden"].forEach(
         campo => parametros.delete(campo)
       );
 
@@ -326,6 +343,9 @@ function Productos() {
       categoria === "Todas" ||
       producto.categoria === categoria;
 
+    const coincideUso =
+      !uso || normalizarUso(producto.uso) === uso;
+
     const coincideBusqueda = producto.nombre
       .toLowerCase()
       .includes(busqueda.trim().toLowerCase());
@@ -344,6 +364,7 @@ function Productos() {
       (precioMax === "" || precio <= Number(precioMax));
 
     return coincideCategoria &&
+      coincideUso &&
       coincideBusqueda &&
       coincideMarca &&
       coincideColor &&
@@ -406,6 +427,26 @@ function Productos() {
           ))}
         </select>
       </div>
+
+        {mostrarFiltroUso && (
+          <div className="filtros">
+            <label htmlFor="filtro-uso">Uso:</label>
+            <select
+              id="filtro-uso"
+              value={uso}
+              onChange={e =>
+                cambiarFiltro("uso", e.target.value)
+              }
+            >
+              <option value="">Todos los usos</option>
+              {Object.entries(USOS).map(([valor, etiqueta]) => (
+                <option key={valor} value={valor}>
+                  {etiqueta}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="filtros">
           <label htmlFor="filtro-marca">Marca:</label>
@@ -506,7 +547,7 @@ function Productos() {
         </div>
       </div>
 
-      {(categoria !== "Todas" || marca || color || busqueda ||
+      {(categoria !== "Todas" || uso || marca || color || busqueda ||
         precioMin !== "" || precioMax !== "" || orden) && (
         <button
           type="button"

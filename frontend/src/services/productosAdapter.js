@@ -30,6 +30,7 @@ export function adaptarProducto(producto, categorias = []) {
         ...datosImagenProducto(producto.code, producto.image_url),
         color: producto.color || "",
         marca: producto.brand || "",
+        uso: producto.usage_context ?? null,
     };
 }
 
