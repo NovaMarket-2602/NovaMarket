@@ -72,7 +72,8 @@ function validarProducto(datos, creacion = false) {
         'color',
         'brand',
         'code',
-        'regular_price'
+        'regular_price',
+        'usage_context'
     ];
 
     if (!creacion) {
@@ -103,6 +104,17 @@ function validarProducto(datos, creacion = false) {
                 producto.regular_price = valor === null ?
                     null :
                     validarPrecio(valor, 'Precio regular');
+                break;
+
+            case 'usage_context':
+                if (
+                    valor !== null &&
+                    !['OFFICE', 'ESTUDIO', 'GAMING'].includes(valor)
+                ) {
+                    errorValidacion('Uso del producto invalido.');
+                }
+
+                producto.usage_context = valor;
                 break;
 
             case 'stock':
