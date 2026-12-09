@@ -109,6 +109,16 @@ function AdminProductos() {
     }
   }
 
+  const habilitarUso = productos.some(
+    producto => Object.hasOwn(producto, "usage_context")
+  );
+
+  const etiquetasUso = {
+    OFFICE: "Trabajo",
+    ESTUDIO: "Estudio",
+    GAMING: "Gaming",
+  };
+
   const activos = productos.filter(
     (producto) => producto.is_active
   );
@@ -181,6 +191,7 @@ function AdminProductos() {
         <ProductoForm
           key={productoEditar ? productoEditar.id : "nuevo"}
           productoEditar={productoEditar}
+          habilitarUso={habilitarUso}
           onCreado={productoCreado}
           onCancelar={() => {
             setMostrarFormulario(false);
@@ -239,6 +250,9 @@ function AdminProductos() {
                     <th scope="col">Producto</th>
                     <th scope="col">Precio</th>
                     <th scope="col">Stock</th>
+                    {habilitarUso && (
+                      <th scope="col">Uso</th>
+                    )}
                     <th scope="col">Estado</th>
                     <th scope="col">Acciones</th>
                   </tr>
@@ -253,6 +267,12 @@ function AdminProductos() {
                         {moneda.format(Number(producto.price))}
                       </td>
                       <td>{producto.stock}</td>
+                      {habilitarUso && (
+                        <td>
+                          {etiquetasUso[producto.usage_context] ??
+                            "Sin clasificación"}
+                        </td>
+                      )}
                       <td>
                         <span className={
                           producto.is_active

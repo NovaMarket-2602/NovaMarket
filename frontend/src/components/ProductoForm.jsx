@@ -6,7 +6,12 @@ import {
   listarCategoriasAdmin,
 } from "../services/adminService";
 
-function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
+function ProductoForm({
+  onCreado,
+  onCancelar,
+  productoEditar = null,
+  habilitarUso = false,
+}) {
   const editando = Boolean(productoEditar);
   const { token } = useAuth();
 
@@ -65,6 +70,9 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
       price: datos.price,
       regular_price: datos.regular_price || null,
       stock: Number(datos.stock),
+      ...(habilitarUso && {
+        usage_context: datos.usage_context || null,
+      }),
       brand: datos.brand.trim() || null,
       color: datos.color.trim() || null,
     };
@@ -147,6 +155,24 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
               </option>
             ))}
           </select>
+
+          {habilitarUso && (
+            <>
+              <label htmlFor="producto-uso">
+                Uso del producto
+              </label>
+              <select
+                id="producto-uso"
+                name="usage_context"
+                defaultValue={productoEditar?.usage_context ?? ""}
+              >
+                <option value="">Sin clasificación</option>
+                <option value="OFFICE">Trabajo</option>
+                <option value="ESTUDIO">Estudio</option>
+                <option value="GAMING">Gaming</option>
+              </select>
+            </>
+          )}
 
           <label htmlFor="producto-descripcion">Descripción</label>
           <textarea
