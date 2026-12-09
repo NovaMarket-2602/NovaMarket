@@ -103,6 +103,7 @@ export function CarritoAutenticado({ children }) {
       () => agregarItem(token, producto.id, 1),
       () => registrarEvento("add_to_cart", {
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         price: Number(producto.precio),
         quantity: 1,
         value: Number(producto.precio),
@@ -134,6 +135,7 @@ export function CarritoAutenticado({ children }) {
       () => eliminarItem(token, id),
       () => registrarEvento("remove_from_cart", {
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
         currency: "ARS",

@@ -35,6 +35,7 @@ function Carrito() {
     registrarEvento("view_cart", {
       items: carrito.map((producto) => ({
         item_id: producto.codigo ?? String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         item_name: producto.nombre,
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),

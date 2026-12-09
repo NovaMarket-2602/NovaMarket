@@ -136,6 +136,7 @@ function DetalleProducto() {
 
     registrarEvento("view_item", {
       item_id: producto.codigo ?? String(producto.id),
+      catalog_version: producto.versionCatalogo ?? "legacy",
       item_name: producto.nombre,
       price: Number(producto.precio),
       item_category: producto.categoria ?? "",
