@@ -369,6 +369,17 @@ const productController = {
             );
 
             if (!product) {
+                const existente = await productModel.getById(
+                    Number(id)
+                );
+
+                if (existente?.catalog_archived === true) {
+                    return res.status(409).json({
+                        success: false,
+                        message: 'El producto pertenece al catalogo historico y no puede modificarse.'
+                    });
+                }
+
                 return res.status(404).json({
                     success: false,
                     message: 'Producto no encontrado'
@@ -402,6 +413,17 @@ const productController = {
             const product = await productModel.delete(Number(id));
 
             if (!product) {
+                const existente = await productModel.getById(
+                    Number(id)
+                );
+
+                if (existente?.catalog_archived === true) {
+                    return res.status(409).json({
+                        success: false,
+                        message: 'El producto pertenece al catalogo historico y no puede modificarse.'
+                    });
+                }
+
                 return res.status(404).json({
                     success: false,
                     message: 'Producto no encontrado o ya desactivado'

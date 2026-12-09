@@ -146,7 +146,9 @@ const productModel = {
         const query = `
             UPDATE products
             SET ${fields.join(', ')}
-            WHERE id = $${paramIndex}
+            WHERE id = ${paramIndex}
+            AND (to_jsonb(products) ->> 'catalog_archived')
+                IS DISTINCT FROM 'true'
             RETURNING *
         `;
 
@@ -163,6 +165,8 @@ const productModel = {
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $1
              AND is_active = true
+             AND (to_jsonb(products) ->> 'catalog_archived')
+                 IS DISTINCT FROM 'true'
              RETURNING *`, [id]
         );
 
