@@ -501,3 +501,23 @@
         cursor: not-allowed;
     }
 }
+
+/* Catalogos versionados */
+
+.admin-tabla .admin-estado-historico {
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+}
+
+.admin-tabla .admin-solo-lectura {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.admin-version-catalogo {
+    display: block;
+    margin-top: 5px;
+    color: #475569;
+    font-size: 0.8rem;
+}

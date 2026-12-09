@@ -71,7 +71,11 @@ function AdminProductos() {
   }
 
   async function cambiarEstado(producto) {
-    if (cambiandoEstado || mostrarFormulario) return;
+    if (
+      cambiandoEstado ||
+      mostrarFormulario ||
+      producto.catalog_archived === true
+    ) return;
 
     const activo = producto.is_active;
     const accion = activo ? "desactivar" : "reactivar";
@@ -262,7 +266,18 @@ function AdminProductos() {
                   {filtrados.map((producto) => (
                     <tr key={producto.id}>
                       <td>{producto.code || "Sin código"}</td>
-                      <td>{producto.name}</td>
+                      <td>
+                        {producto.name}
+                        {producto.catalog_version && (
+                          <small className="admin-version-catalogo">
+                            {producto.catalog_version === "legacy"
+                              ? "Catálogo anterior"
+                              : producto.catalog_version === "ampliado-27"
+                                ? "Catálogo ampliado"
+                                : producto.catalog_version}
+                          </small>
+                        )}
+                      </td>
                       <td>
                         {moneda.format(Number(producto.price))}
                       </td>
@@ -275,43 +290,57 @@ function AdminProductos() {
                       )}
                       <td>
                         <span className={
-                          producto.is_active
-                            ? "admin-estado-activo"
-                            : "admin-estado-inactivo"
+                          producto.catalog_archived === true
+                            ? "admin-estado-historico"
+                            : producto.is_active
+                              ? "admin-estado-activo"
+                              : "admin-estado-inactivo"
                         }>
-                          {producto.is_active ? "Activo" : "Inactivo"}
+                          {producto.catalog_archived === true
+                            ? "Histórico"
+                            : producto.is_active
+                              ? "Activo"
+                              : "Inactivo"}
                         </span>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className="admin-boton-secundario"
-                          disabled={mostrarFormulario || cambiandoEstado}
-                          onClick={() => {
-                            setMensaje("");
-                            setProductoEditar(producto);
-                            setMostrarFormulario(true);
-                            window.scrollTo({
-                              top: 0,
-                              behavior: "smooth",
-                            });
-                          }}
-                        >
-                          Editar
-                        </button>
+                        {producto.catalog_archived === true ? (
+                          <span className="admin-solo-lectura">
+                            Solo lectura
+                          </span>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="admin-boton-secundario"
+                              disabled={mostrarFormulario || cambiandoEstado}
+                              onClick={() => {
+                                setMensaje("");
+                                setProductoEditar(producto);
+                                setMostrarFormulario(true);
+                                window.scrollTo({
+                                  top: 0,
+                                  behavior: "smooth",
+                                });
+                              }}
+                            >
+                              Editar
+                            </button>
 
-                        <button
-                          type="button"
-                          className={
-                            producto.is_active
-                              ? "admin-boton-desactivar"
-                              : "admin-boton-reactivar"
-                          }
-                          disabled={mostrarFormulario || cambiandoEstado}
-                          onClick={() => cambiarEstado(producto)}
-                        >
-                          {producto.is_active ? "Desactivar" : "Reactivar"}
-                        </button>
+                            <button
+                              type="button"
+                              className={
+                                producto.is_active
+                                  ? "admin-boton-desactivar"
+                                  : "admin-boton-reactivar"
+                              }
+                              disabled={mostrarFormulario || cambiandoEstado}
+                              onClick={() => cambiarEstado(producto)}
+                            >
+                              {producto.is_active ? "Desactivar" : "Reactivar"}
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
