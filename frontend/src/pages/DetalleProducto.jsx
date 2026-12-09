@@ -4,7 +4,7 @@ import { actualizarSeo } from "../utils/seo";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { productosDemo } from "../data/productosDemo";
+import { catalogoDemo as productosDemo } from "../data/catalogoDemo";
 import { useCart } from "../context/useCart";
 
 import {

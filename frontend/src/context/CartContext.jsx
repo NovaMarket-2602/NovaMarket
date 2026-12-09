@@ -1,13 +1,19 @@
+import { DEMO_AMPLIADA } from "../data/catalogoDemo";
+
 
 import { useEffect, useRef, useState } from "react";
 import { CartContext } from "./cartContextBase";
 import { registrarEvento } from "../services/trackingService";
 
+const CART_STORAGE_KEY = DEMO_AMPLIADA
+  ? "novamarket-carrito-ampliado27"
+  : "novamarket-carrito";
+
 export function CartProvider({ children }) {
   const [carrito, setCarrito] = useState(() => {
     try {
       const carritoGuardado = localStorage.getItem(
-        "novamarket-carrito"
+        CART_STORAGE_KEY
       );
 
       if (!carritoGuardado) return [];
@@ -27,7 +33,7 @@ export function CartProvider({ children }) {
     carritoRef.current = carrito;
 
     localStorage.setItem(
-      "novamarket-carrito",
+      CART_STORAGE_KEY,
       JSON.stringify(carrito)
     );
   }, [carrito]);

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ProductCard from "../components/ProductCard";
-import { productosDemo } from "../data/productosDemo";
+import { catalogoDemo as productosDemo } from "../data/catalogoDemo";
 import { useCart } from "../context/useCart";
 
 import {
