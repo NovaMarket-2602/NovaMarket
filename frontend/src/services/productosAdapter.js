@@ -18,6 +18,13 @@ export function adaptarProducto(producto, categorias = []) {
         categoria: nombreCategoria,
         categoriaId: producto.category_id,
         precio: Number(producto.price),
+        precioRegular:
+            producto.regular_price != null &&
+            producto.regular_price !== "" &&
+            Number.isFinite(Number(producto.regular_price)) &&
+            Number(producto.regular_price) >= Number(producto.price)
+                ? Number(producto.regular_price)
+                : null,
         stock: Number(producto.stock),
         codigo: producto.code || undefined,
         ...datosImagenProducto(producto.code, producto.image_url),
