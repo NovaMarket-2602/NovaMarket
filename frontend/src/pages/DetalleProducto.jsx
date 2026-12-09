@@ -1,3 +1,4 @@
+import PrecioProducto from "../components/PrecioProducto";
 import { actualizarSeo } from "../utils/seo";
 
 import { useEffect, useRef, useState } from "react";
@@ -178,12 +179,7 @@ function DetalleProducto() {
 
   const disponible = Number(producto.stock) > 0;
 
-  const precioFormateado = Number(
-    producto.precio
-  ).toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-  });
+
 
   const agregarAlCarrito = () => {
     if (!disponible) return;
@@ -233,9 +229,10 @@ function DetalleProducto() {
             </p>
           )}
 
-          <p className="detalle-producto-precio">
-            <strong>{precioFormateado}</strong>
-          </p>
+          <PrecioProducto
+          producto={producto}
+          className="detalle-producto-precio"
+        />
 
           <p
             className={

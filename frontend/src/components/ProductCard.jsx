@@ -1,14 +1,11 @@
+import PrecioProducto from "./PrecioProducto";
 
 import { Link } from "react-router-dom";
 
 function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
-  const precio = Number(producto.precio);
   const disponible = Number(producto.stock) > 0;
 
-  const precioFormateado = precio.toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-  });
+
 
   return (
     <article className="product-card">
@@ -34,9 +31,10 @@ function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
           <p>{producto.descripcion}</p>
         )}
 
-        <p className="product-card-precio">
-          <strong>{precioFormateado}</strong>
-        </p>
+        <PrecioProducto
+          producto={producto}
+          className="product-card-precio"
+        />
 
         <p
           className={
