@@ -140,6 +140,10 @@ const cartModel = {
                     ci.product_id,
                     p.name AS product_name,
                     p.code AS product_code,
+                    COALESCE(
+                        to_jsonb(p) ->> 'catalog_version',
+                        'legacy'
+                    ) AS catalog_version,
                     p.image_url,
                     p.price,
                     p.stock,

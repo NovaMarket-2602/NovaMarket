@@ -10,7 +10,12 @@ function adaptarItem(item) {
     stock: Number(item.stock),
     cantidad: Number(item.quantity),
     codigo: item.product_code || undefined,
-    ...datosImagenProducto(item.product_code, item.image_url),
+    versionCatalogo: item.catalog_version ?? "legacy",
+    ...datosImagenProducto(
+      item.product_code,
+      item.image_url,
+      item.catalog_version ?? "legacy"
+    ),
   };
 }
 
