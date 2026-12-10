@@ -198,13 +198,29 @@ function DetalleProducto() {
       </Link>
 
       <div className="detalle-producto-card">
-        <div className="detalle-producto-visual">
+        <div className="detalle-producto-visual" style={{ position: "relative" }}>
           {producto.imagen ? (
+            <>
             <img
               src={producto.imagen}
               alt={producto.nombre}
               className="detalle-producto-imagen"
             />
+            {producto.imagenIlustrativa &&
+              producto.versionCatalogo === "ampliado-27" && (
+                <small style={{
+                  position: "absolute",
+                  bottom: "8px",
+                  left: "8px",
+                  background: "#ffffff",
+                  color: "#334155",
+                  padding: "4px 8px",
+                  borderRadius: "4px"
+                }}>
+                  Imagen ilustrativa
+                </small>
+              )}
+          </>
           ) : (
             <div
               className="detalle-producto-placeholder"

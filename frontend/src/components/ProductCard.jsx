@@ -9,13 +9,29 @@ function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
 
   return (
     <article className="product-card">
-      <div className="product-card__imagen">
+      <div className="product-card__imagen" style={{ position: "relative" }}>
         {producto.imagen ? (
-          <img
+          <>
+            <img
             src={producto.imagen}
             alt={producto.nombre}
             loading="lazy"
           />
+            {producto.imagenIlustrativa &&
+              producto.versionCatalogo === "ampliado-27" && (
+                <small style={{
+                  position: "absolute",
+                  bottom: "8px",
+                  left: "8px",
+                  background: "#ffffff",
+                  color: "#334155",
+                  padding: "4px 8px",
+                  borderRadius: "4px"
+                }}>
+                  Imagen ilustrativa
+                </small>
+              )}
+          </>
         ) : (
           <div className="product-card__sin-imagen">
             <span aria-hidden="true">▣</span>

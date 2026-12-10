@@ -1,3 +1,5 @@
+import { datosImagenProducto } from "../utils/imagenesProductos";
+
 // Catalogo candidato pendiente de aprobacion.
 export const productosAmpliados = [
   {
@@ -92,8 +94,7 @@ export const productosAmpliados = [
     "precioRegular": null,
     "stock": 50,
     "descripcion": "Logitech · Grafito",
-    "imagen": "",
-    "imagenIlustrativa": false,
+    ...datosImagenProducto("P_01", null, "ampliado-27"),
     "versionCatalogo": "ampliado-27"
   },
   {
@@ -124,8 +125,7 @@ export const productosAmpliados = [
     "precioRegular": null,
     "stock": 18,
     "descripcion": "Redragon · Negro",
-    "imagen": "",
-    "imagenIlustrativa": false,
+    ...datosImagenProducto("P_03", null, "ampliado-27"),
     "versionCatalogo": "ampliado-27"
   },
   {
