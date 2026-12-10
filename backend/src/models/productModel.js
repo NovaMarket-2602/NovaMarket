@@ -58,7 +58,9 @@ const productModel = {
         brand,
         code,
         regular_price,
-        usage_context
+        usage_context,
+        min_stock,
+        max_stock
     }) {
         const campos = [
             'name',
@@ -89,6 +91,15 @@ const productModel = {
         if (usage_context !== undefined) {
             campos.push('usage_context');
             valores.push(usage_context);
+        }
+
+        for (const [campo, valor] of Object.entries({
+            min_stock, max_stock
+        })) {
+            if (valor !== undefined) {
+                campos.push(campo);
+                valores.push(valor);
+            }
         }
 
         const parametros = valores.map(
@@ -125,7 +136,9 @@ const productModel = {
             'is_active',
             'code',
             'regular_price',
-            'usage_context'
+            'usage_context',
+            'min_stock',
+            'max_stock'
         ];
 
         for (const [key, value] of Object.entries(updates)) {

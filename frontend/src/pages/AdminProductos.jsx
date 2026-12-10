@@ -7,6 +7,7 @@ import {
   reactivarProductoAdmin,
 } from "../services/adminService";
 import ProductoForm from "../components/ProductoForm";
+import { estadoStock } from "../utils/estadoStock";
 import "./Admin.css";
 
 const moneda = new Intl.NumberFormat("es-AR", {
@@ -113,6 +114,11 @@ function AdminProductos() {
     }
   }
 
+  const habilitarInventario = productos.some(
+    producto => Object.hasOwn(producto, "min_stock") &&
+      Object.hasOwn(producto, "max_stock")
+  );
+
   const habilitarUso = productos.some(
     producto => Object.hasOwn(producto, "usage_context")
   );
@@ -196,6 +202,7 @@ function AdminProductos() {
           key={productoEditar ? productoEditar.id : "nuevo"}
           productoEditar={productoEditar}
           habilitarUso={habilitarUso}
+          habilitarInventario={habilitarInventario}
           onCreado={productoCreado}
           onCancelar={() => {
             setMostrarFormulario(false);
@@ -281,7 +288,14 @@ function AdminProductos() {
                       <td>
                         {moneda.format(Number(producto.price))}
                       </td>
-                      <td>{producto.stock}</td>
+                      <td>
+                        {producto.stock}
+                        {habilitarInventario && (
+                          <small className="admin-version-catalogo">
+                            {estadoStock(producto)}
+                          </small>
+                        )}
+                      </td>
                       {habilitarUso && (
                         <td>
                           {etiquetasUso[producto.usage_context] ??

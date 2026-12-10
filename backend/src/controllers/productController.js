@@ -73,7 +73,9 @@ function validarProducto(datos, creacion = false) {
         'brand',
         'code',
         'regular_price',
-        'usage_context'
+        'usage_context',
+        'min_stock',
+        'max_stock'
     ];
 
     if (!creacion) {
@@ -115,6 +117,18 @@ function validarProducto(datos, creacion = false) {
                 }
 
                 producto.usage_context = valor;
+                break;
+
+            case 'min_stock':
+            case 'max_stock':
+                if (
+                    valor !== null &&
+                    !enteroValido(valor, campo === 'min_stock' ? 0 : 1)
+                ) {
+                    errorValidacion('Limite de inventario invalido.');
+                }
+
+                producto[campo] = valor === null ? null : Number(valor);
                 break;
 
             case 'stock':
@@ -194,6 +208,20 @@ function validarProducto(datos, creacion = false) {
         }
     } else if (Object.keys(producto).length === 0) {
         errorValidacion('No hay campos para actualizar.');
+    }
+
+    const minimo = producto.min_stock;
+    const maximo = producto.max_stock;
+
+    if (
+        (creacion || minimo !== undefined) &&
+        (creacion || maximo !== undefined) &&
+        (
+            ((minimo == null) !== (maximo == null)) ||
+            (minimo != null && maximo != null && minimo > maximo)
+        )
+    ) {
+        errorValidacion('Configura ambos limites y verifica que el minimo no supere al maximo.');
     }
 
     return producto;
