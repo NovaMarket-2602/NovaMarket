@@ -6,13 +6,40 @@ import banner1 from "../assets/banners/banner-1.webp";
 import banner2 from "../assets/banners/banner-2.webp";
 import banner3 from "../assets/banners/banner-3.webp";
 
+import trabajo from "../assets/banners/trabajo.webp";
+import estudio from "../assets/banners/estudio.webp";
+import gaming from "../assets/banners/gaming.webp";
+
 import "./HeroCarousel.css";
 
-const banners = [
+const bannersAnteriores = [
   { imagen: banner1, descripcion: "Promoción tecnológica NovaMarket 1" },
   { imagen: banner2, descripcion: "Promoción tecnológica NovaMarket 2" },
   { imagen: banner3, descripcion: "Promoción tecnológica NovaMarket 3" },
 ];
+
+const bannersAmpliados = [
+  {
+    imagen: trabajo,
+    descripcion: "Optimizá tu espacio de trabajo",
+    destino: "/productos?uso=OFFICE",
+  },
+  {
+    imagen: estudio,
+    descripcion: "Impulsá tus horas de estudio",
+    destino: "/productos?uso=ESTUDIO",
+  },
+  {
+    imagen: gaming,
+    descripcion: "Viví tu experiencia gamer",
+    destino: "/productos?uso=GAMING",
+  },
+];
+
+const banners =
+  import.meta.env.VITE_CATALOGO_AMPLIADO === "true"
+    ? bannersAmpliados
+    : bannersAnteriores;
 
 function HeroCarousel() {
   const [activo, setActivo] = useState(0);
@@ -48,7 +75,7 @@ function HeroCarousel() {
         {banners.map((banner, indice) => (
           <Link
             key={banner.imagen}
-            to="/productos"
+            to={banner.destino ?? "/productos"}
             className={`hero-carousel__slide ${
               indice === activo ? "hero-carousel__slide--activo" : ""
             }`}
