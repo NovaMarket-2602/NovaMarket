@@ -212,7 +212,7 @@ export const productosAmpliados = [
     "id": "ampliado27-P_09",
     "codigo": "P_09",
     "nombre": "Mouse Pad XL Gamer",
-    "categoria": "Periféricos",
+    "categoria": "Accesorios",
     "uso": "GAMING",
     "marca": "SteelSeries",
     "color": "Negro/Rojo",
