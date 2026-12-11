@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
-import { registrarEvento } from "../services/trackingService";
+import { registrarEvento, registrarCompra } from "../services/trackingService";
 import { crearPedidoDemo } from "../services/pedidosDemoService";
 import { crearPedidoInvitado } from "../services/checkoutService";
 
@@ -210,6 +210,8 @@ function Checkout() {
       } else {
         pedido = crearPedidoDemo({ carrito });
       }
+
+      registrarCompra(pedido, carrito);
 
       vaciarCarrito();
 

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { crearPedidoAutenticado } from "../services/checkoutService";
-import { registrarEvento } from "../services/trackingService";
+import { registrarEvento, registrarCompra } from "../services/trackingService";
 import "./ExperienciaCompra.css";
 
 const moneda = new Intl.NumberFormat("es-AR", {
@@ -78,6 +78,8 @@ function CheckoutAutenticado() {
 
     try {
       const pedido = await crearPedidoAutenticado(token);
+
+      registrarCompra(pedido, carrito);
 
       recargarCarrito();
 
