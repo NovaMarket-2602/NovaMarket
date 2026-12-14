@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap");
 :root {
     --color-primario: #14213D;
     --color-secundario: #2864F0;
@@ -15,7 +15,7 @@
 }
 
 body {
-    font-family: Roboto, Arial, sans-serif;
+    font-family: "Inter", Arial, sans-serif;
     background-color: #f3f5f8;
     color: #303846;
 }
@@ -206,7 +206,7 @@ body {
 h1,
 h2,
 h3 {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: "Poppins", Arial, sans-serif;
 }
 
 
@@ -1515,4 +1515,18 @@ header nav.navbar-principal {
 .carrito-vacio h2,
 .mis-pedidos-vacio-titulo {
     font-size: 1.17em;
+}
+
+
+/* Tipografia definida por UX/UI - Digital Trust */
+
+button,
+.ver-detalle {
+    font-family: "Poppins", Arial, sans-serif;
+}
+
+input,
+select,
+textarea {
+    font-family: "Inter", Arial, sans-serif;
 }

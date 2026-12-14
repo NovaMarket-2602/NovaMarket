@@ -109,15 +109,18 @@ function Productos() {
 
   function cambiarFiltro(campo, valor, reemplazarHistorial = false) {
     const filtroRegistrable =
-      campo === "marca" || campo === "color";
+      ["marca", "color", "uso"].includes(campo);
 
     if (filtroRegistrable) {
-      const valorActual = campo === "marca" ? marca : color;
+      const valoresActuales = { marca, color, uso };
+      const valorActual = valoresActuales[campo];
 
       if (valor === valorActual) return;
 
       const valorValido = productos.some(
-        producto => normalizarFiltro(producto[campo]) === valor
+        producto => campo === "uso"
+          ? normalizarUso(producto.uso) === valor
+          : normalizarFiltro(producto[campo]) === valor
       );
 
       if (valor && valorValido && !cargando && !error) {

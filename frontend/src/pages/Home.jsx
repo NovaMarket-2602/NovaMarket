@@ -4,7 +4,7 @@ import HeroCarousel from "../components/HeroCarousel";
 
 const categorias = [
   {
-    nombre: "Computación y monitores",
+    nombre: "Computación",
     valor: "Computación",
   },
   {
@@ -12,11 +12,11 @@ const categorias = [
     valor: "Periféricos",
   },
   {
-    nombre: "Escritorios y sillas",
+    nombre: "Muebles",
     valor: "Muebles",
   },
   {
-    nombre: "Almacenamiento",
+    nombre: "Almacenamiento externo",
     valor: "Almacenamiento externo",
   },
   {
