@@ -1,3 +1,4 @@
+import estadoVacio from "../assets/ux/empty_state_sin_productos.svg";
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -572,10 +573,23 @@ function Productos() {
           El precio mínimo no puede superar al máximo.
         </p>
       ) : productosFiltrados.length === 0 ? (
-        <p className="sin-resultados" role="status">
-          No se encontraron productos con los filtros
-          seleccionados.
-        </p>
+        <div className="sin-resultados catalogo-vacio">
+          <img
+            src={estadoVacio}
+            alt=""
+            className="catalogo-vacio__imagen"
+          />
+          <p role="status">
+            No encontramos productos con los filtros seleccionados.
+          </p>
+          <button
+            type="button"
+            className="limpiar-filtros"
+            onClick={limpiarFiltros}
+          >
+            Limpiar búsqueda y filtros
+          </button>
+        </div>
       ) : (
         <div className="productos-grid">
           {productosFiltrados.map((producto) => (

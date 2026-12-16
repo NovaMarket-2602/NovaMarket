@@ -1,3 +1,5 @@
+import badgeOferta from "../assets/ux/badge_oferta.svg";
+import badgeSinStock from "../assets/ux/badge_sin_stock.svg";
 import PrecioProducto from "./PrecioProducto";
 
 import { Link } from "react-router-dom";
@@ -5,11 +7,36 @@ import { Link } from "react-router-dom";
 function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
   const disponible = Number(producto.stock) > 0;
 
+  const precio = Number(producto.precio);
+  const regular = Number(producto.precioRegular);
+
+  const tieneDescuento =
+    producto.precioRegular != null &&
+    producto.precioRegular !== "" &&
+    Number.isFinite(precio) &&
+    Number.isFinite(regular) &&
+    precio >= 0 &&
+    regular > precio;
+
+  const badge = !disponible
+    ? badgeSinStock
+    : tieneDescuento
+      ? badgeOferta
+      : null;
+
+
 
 
   return (
     <article className="product-card">
       <div className="product-card__imagen" style={{ position: "relative" }}>
+        {badge && (
+          <img
+            src={badge}
+            alt={disponible ? "Oferta" : ""}
+            className="product-card__badge"
+          />
+        )}
         {producto.imagen ? (
           <>
             <img

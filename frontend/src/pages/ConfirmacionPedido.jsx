@@ -1,3 +1,4 @@
+import compraExitosa from "../assets/ux/compra_exitosa.svg";
 import { formatearFechaArgentina } from "../utils/fechas";
 
 import { Link, useLocation } from "react-router-dom";
@@ -59,9 +60,15 @@ function ConfirmacionPedido() {
     <section className="confirmacion-page">
       <div className="confirmacion-card">
 
-        <div className="confirmacion-icono">
-          {cancelado ? "ℹ️" : "✅"}
-        </div>
+        {cancelado ? (
+          <div className="confirmacion-icono">ℹ️</div>
+        ) : (
+          <img
+            src={compraExitosa}
+            alt=""
+            className="confirmacion-ilustracion"
+          />
+        )}
 
         <p className="confirmacion-badge">
           {conectadoBackend

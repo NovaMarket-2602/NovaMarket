@@ -1530,3 +1530,40 @@ select,
 textarea {
     font-family: "Inter", Arial, sans-serif;
 }
+
+
+/* Recursos UX - cierre MVP */
+
+.product-card__imagen img.product-card__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: 28px;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.catalogo-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.catalogo-vacio__imagen {
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+}
+
+.catalogo-vacio p {
+    font-weight: 600;
+    color: #14213D;
+}
+
+.catalogo-vacio .limpiar-filtros {
+    margin: 0;
+}

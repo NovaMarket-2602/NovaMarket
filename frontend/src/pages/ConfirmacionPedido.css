@@ -207,3 +207,13 @@
         width: 100%;
     }
 }
+
+/* Ilustracion oficial UX/UI */
+
+.confirmacion-ilustracion {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1rem;
+}
