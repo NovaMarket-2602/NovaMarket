@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import logoNovaMarket from "../assets/logo-novamarket.webp";
+import logoNovaMarket from "../assets/logo_horizontal.svg";
 
 function Navbar() {
   const {
@@ -76,7 +76,6 @@ function Navbar() {
         </form>
 
         <div className="navbar-enlaces">
-          <Link to="/">Inicio</Link>
           <Link to="/productos">Productos</Link>
           <Link to="/carrito">Carrito</Link>
 

@@ -227,7 +227,7 @@ function Checkout() {
     } catch (error) {
       setDatosValidados(false);
       setErrorGeneral(
-        error.message || "No se pudo confirmar el pedido."
+        error.message || "No pudimos confirmar tu pedido. Revisá su estado antes de volver a intentarlo."
       );
 
       pedidoEnProceso.current = false;
@@ -237,7 +237,7 @@ function Checkout() {
 
   return (
     <section className="checkout">
-      <h1>Checkout como invitado</h1>
+      <h1>Finalizar compra como invitado</h1>
 
       <p>
         Esta compra es simulada. No se realizará

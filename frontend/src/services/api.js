@@ -23,7 +23,7 @@ export async function apiRequest(endpoint, options = {}) {
   } catch (error) {
     if (error instanceof TypeError) {
       throw new Error(
-        "No pudimos conectar con el servidor. Verificá tu conexión e intentá nuevamente.",
+        "No pudimos establecer la conexión. Revisá tu conexión a internet e intentá de nuevo.",
         { cause: error }
       );
     }

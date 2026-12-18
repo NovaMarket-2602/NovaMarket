@@ -74,7 +74,7 @@ function Register() {
     }
 
     if (datos.password !== datos.confirmPassword) {
-      setMensaje("Las contraseñas no coinciden.");
+      setMensaje("Las contraseñas no coinciden. Revisalas y volvé a intentar.");
       return;
     }
 

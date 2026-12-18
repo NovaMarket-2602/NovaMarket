@@ -1,3 +1,4 @@
+const emailService = require('../services/emailService');
 const userModel = require('../models/userModel');
 const jwt = require('jsonwebtoken');
 
@@ -41,6 +42,8 @@ const authController = {
             const token = jwt.sign({ id: user.id, email: user.email, role: user.role },
                 process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
             );
+
+            void emailService.enviarBienvenida(user);
 
             res.status(201).json({
                 success: true,

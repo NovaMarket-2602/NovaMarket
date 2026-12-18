@@ -579,8 +579,21 @@ function Productos() {
             alt=""
             className="catalogo-vacio__imagen"
           />
+          <h2>
+            {categoria !== "Todas" &&
+            !productos.some(p => p.categoria === categoria)
+              ? "¡Todavía hay mucho por descubrir!"
+              : busqueda.trim()
+                ? "No encontramos lo que buscás"
+                : "Ampliá tus opciones"}
+          </h2>
           <p role="status">
-            No encontramos productos con los filtros seleccionados.
+            {categoria !== "Todas" &&
+            !productos.some(p => p.categoria === categoria)
+              ? "Por el momento, no hay productos disponibles en esta categoría. Encontrá otras opciones en nuestro catálogo."
+              : busqueda.trim()
+                ? "Probá con otras palabras o explorá nuestras categorías para encontrar lo que necesitás."
+                : "No encontramos productos con los filtros seleccionados. Modificalos para descubrir más alternativas."}
           </p>
           <button
             type="button"

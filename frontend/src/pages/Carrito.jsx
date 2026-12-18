@@ -93,12 +93,10 @@ function Carrito() {
             🛒
           </div>
 
-          <h2>Tu carrito está vacío</h2>
+          <h2>Tu próxima compra empieza acá</h2>
 
           <p>
-            Todavía no agregaste productos.
-            Explorá nuestro catálogo y encontrá
-            lo que necesitás.
+            Encontrá la tecnología y el equipamiento que necesitás para trabajar, estudiar y jugar.
           </p>
 
           <Link

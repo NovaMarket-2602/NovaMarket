@@ -90,7 +90,7 @@ function CheckoutAutenticado() {
 
     } catch (error) {
       setError(
-        error.message || "No se pudo confirmar el pedido."
+        error.message || "No pudimos confirmar tu pedido. Revisá su estado antes de volver a intentarlo."
       );
 
       setRequiereRevision(true);

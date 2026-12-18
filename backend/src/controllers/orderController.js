@@ -1,3 +1,5 @@
+const emailService = require('../services/emailService');
+const userModel = require('../models/userModel');
 const orderModel = require('../models/orderModel');
 
 const orderController = {
@@ -13,6 +15,24 @@ const orderController = {
             });
 
             const orderItems = await orderModel.getItems(order.id);
+
+            if (["preview", "resend"].includes(process.env.EMAIL_MODE)) {
+                void (async () => {
+                    try {
+                        const usuario = await userModel.findById(userId);
+
+                        if (usuario) {
+                            await emailService.enviarConfirmacion(
+                                usuario,
+                                order,
+                                orderItems
+                            );
+                        }
+                    } catch {
+                        console.warn("[NovaMarket Email] Fallo de confirmacion");
+                    }
+                })();
+            }
 
             return res.status(201).json({
                 success: true,
