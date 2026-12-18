@@ -1,3 +1,4 @@
+import logoFooter from "../assets/diseno-final/logo-footer.svg";
 import { Link } from "react-router-dom";
 
 function Footer() {
@@ -5,7 +6,8 @@ function Footer() {
     <footer className="site-footer">
       <div className="site-footer__content">
         <div>
-          <strong className="site-footer__brand">NovaMarket</strong>
+          <img src={logoFooter} alt="NovaMarket"
+            style={{ width: "180px", maxWidth: "100%", height: "auto" }} />
           <p>Tu mundo tecnológico en un solo lugar.</p>
         </div>
         <nav aria-label="Enlaces del pie de página" className="site-footer__links">

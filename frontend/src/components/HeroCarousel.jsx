@@ -6,9 +6,11 @@ import banner1 from "../assets/banners/banner-1.webp";
 import banner2 from "../assets/banners/banner-2.webp";
 import banner3 from "../assets/banners/banner-3.webp";
 
-import trabajo from "../assets/banners/trabajo.webp";
-import estudio from "../assets/banners/estudio.webp";
-import gaming from "../assets/banners/gaming.webp";
+import categoriaBanner0 from "../assets/diseno-final/banner-computacion.webp";
+import categoriaBanner1 from "../assets/diseno-final/banner-perifericos.webp";
+import categoriaBanner2 from "../assets/diseno-final/banner-muebles.webp";
+import categoriaBanner3 from "../assets/diseno-final/banner-almacenamientoexterno.webp";
+import categoriaBanner4 from "../assets/diseno-final/banner-accesorios.webp";
 
 import "./HeroCarousel.css";
 
@@ -20,20 +22,30 @@ const bannersAnteriores = [
 
 const bannersAmpliados = [
   {
-    imagen: trabajo,
-    descripcion: "Optimizá tu espacio de trabajo",
-    destino: "/productos?uso=OFFICE",
+    imagen: categoriaBanner0,
+    descripcion: "Explorá Computación",
+    destino: "/productos?categoria=Computaci%C3%B3n",
   },
   {
-    imagen: estudio,
-    descripcion: "Impulsá tus horas de estudio",
-    destino: "/productos?uso=ESTUDIO",
+    imagen: categoriaBanner1,
+    descripcion: "Explorá Periféricos",
+    destino: "/productos?categoria=Perif%C3%A9ricos",
   },
   {
-    imagen: gaming,
-    descripcion: "Viví tu experiencia gamer",
-    destino: "/productos?uso=GAMING",
+    imagen: categoriaBanner2,
+    descripcion: "Explorá Muebles",
+    destino: "/productos?categoria=Muebles",
   },
+  {
+    imagen: categoriaBanner3,
+    descripcion: "Explorá Almacenamiento externo",
+    destino: "/productos?categoria=Almacenamiento%20externo",
+  },
+  {
+    imagen: categoriaBanner4,
+    descripcion: "Explorá Accesorios",
+    destino: "/productos?categoria=Accesorios",
+  }
 ];
 
 const banners =

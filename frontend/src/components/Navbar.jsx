@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import logoNovaMarket from "../assets/logo_horizontal.svg";
+import logoNovaMarket from "../assets/diseno-final/logo-navbar.svg";
 
 function Navbar() {
   const {
