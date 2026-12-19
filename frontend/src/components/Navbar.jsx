@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { useCart } from "../context/useCart";
 import logoNovaMarket from "../assets/diseno-final/logo-navbar.svg";
 
 function Navbar() {
@@ -11,6 +12,7 @@ function Navbar() {
   } = useAuth();
 
   const navigate = useNavigate();
+  const { cantidadTotal } = useCart();
 
   function buscarProducto(event) {
     event.preventDefault();
@@ -77,7 +79,54 @@ function Navbar() {
 
         <div className="navbar-enlaces">
           <Link to="/productos">Productos</Link>
-          <Link to="/carrito">Carrito</Link>
+          <Link
+            to="/carrito"
+            aria-label={`Carrito: ${cantidadTotal} unidades`}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "7px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span>Carrito</span>
+            <span
+              aria-live="polite"
+              aria-atomic="true"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                minWidth: "24px",
+                height: "24px",
+                padding: "0 5px",
+                borderRadius: "999px",
+                backgroundColor: "#2864F0",
+                color: "#ffffff",
+                fontSize: "12px",
+                fontWeight: 600,
+                boxSizing: "border-box",
+              }}
+            >
+              {cantidadTotal}
+            </span>
+          </Link>
 
           {isAuthenticated ? (
             <>
