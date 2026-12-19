@@ -1,5 +1,5 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+
 const router = express.Router();
 
 const checkoutController = require('../controllers/checkoutController');
@@ -9,7 +9,7 @@ const {
 } = require('../middleware/authMiddleware');
 
 // Limite global de solicitudes para pruebas locales.
-const LIMITE_SOLICITUDES = 60;
+const LIMITE_SOLICITUDES = process.env.NODE_ENV === 'production' ? 10 : 60;
 const VENTANA_MS = 60000;
 
 let inicioVentana = Date.now();
@@ -44,17 +44,6 @@ function soloQA(req, res, next) {
     next();
 }
 
-const limitarCheckoutOnline = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    skip: () => process.env.NODE_ENV !== 'production',
-    message: {
-        success: false,
-        message: 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.'
-    }
-});
 
 // Limitar solicitudes al checkout invitado.
 function limitarSolicitudes(req, res, next) {
@@ -96,7 +85,6 @@ router.post(
 router.post(
     '/guest',
     soloQA,
-    limitarCheckoutOnline,
     limitarSolicitudes,
     checkoutController.createGuest
 );
