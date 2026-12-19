@@ -153,8 +153,7 @@ function CheckoutAutenticado() {
               <h2 className="checkout-total">Total estimado: {moneda.format(total)}</h2>
 
               <p>
-                El Backend verificará los precios y el stock
-                antes de registrar el pedido.
+                Verificaremos los precios y la disponibilidad de los productos antes de confirmar tu pedido.
               </p>
 
               {stockInsuficiente && (

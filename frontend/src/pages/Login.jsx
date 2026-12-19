@@ -132,7 +132,7 @@ function Login() {
 
             {!authHabilitada && (
               <p className="login-mensaje" role="status">
-                El inicio de sesión no está disponible en el modo demo.
+                El inicio de sesión no está disponible en esta versión.
               </p>
             )}
 

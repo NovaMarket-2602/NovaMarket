@@ -277,9 +277,7 @@ function Checkout() {
           </h2>
 
           <p>
-            Los precios y el stock deberán ser
-            validados por el Backend antes de
-            realizar pedidos reales.
+            Verificaremos los precios y la disponibilidad de los productos antes de confirmar tu pedido.
           </p>
 
           <h2>Paso 2 — Datos del cliente</h2>

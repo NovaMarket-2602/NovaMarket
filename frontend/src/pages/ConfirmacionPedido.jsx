@@ -72,7 +72,7 @@ function ConfirmacionPedido() {
 
         <p className="confirmacion-badge">
           {conectadoBackend
-            ? "Pedido registrado en QA"
+            ? "Pedido registrado"
             : "Pedido simulado registrado"}
         </p>
 
@@ -170,25 +170,18 @@ function ConfirmacionPedido() {
           {conectadoBackend ? (
             <>
               <p>
-                El pedido fue registrado en la base de datos
-                del entorno de pruebas.
-              </p>
-
-              <p>
                 Conservá tu número de pedido como referencia.
-                No incluye seguimiento de envíos ni pagos reales.
+                Esta compra simulada no incluye envíos ni cobros reales.
               </p>
             </>
           ) : (
             <>
               <p>
-                Guardá tu código de seguimiento para esta
-                demostración.
+                Guardá tu código como referencia.
               </p>
 
               <p>
-                Este pedido es simulado y se registra
-                únicamente en el navegador.
+                Esta compra simulada no incluye envíos ni cobros reales. El pedido se guarda únicamente en este navegador.
               </p>
             </>
           )}
