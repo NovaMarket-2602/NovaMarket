@@ -16,7 +16,7 @@ const orderController = {
 
             const orderItems = await orderModel.getItems(order.id);
 
-            if (["preview", "resend"].includes(process.env.EMAIL_MODE)) {
+            if (["preview", "resend", "brevo"].includes(process.env.EMAIL_MODE)) {
                 void (async () => {
                     try {
                         const usuario = await userModel.findById(userId);

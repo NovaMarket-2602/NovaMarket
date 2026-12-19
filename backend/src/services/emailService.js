@@ -11,7 +11,7 @@ async function enviar(tipo, usuario, pedido, items) {
             return { status: "disabled" };
         }
 
-        if (!["preview", "resend"].includes(modo)) {
+        if (!["preview", "resend", "brevo"].includes(modo)) {
             throw new Error("Modo de correo invalido");
         }
 
@@ -29,6 +29,58 @@ async function enviar(tipo, usuario, pedido, items) {
         if (modo === "preview") {
             console.info("[NovaMarket Email QA]", tipo);
             return { status: "preview" };
+        }
+
+        if (modo === "brevo") {
+            const apiKey = process.env.BREVO_API_KEY;
+            const remitente = process.env.BREVO_SENDER_EMAIL;
+            const destinatario = process.env.EMAIL_QA_RECIPIENT;
+
+            if (!apiKey || !remitente || !destinatario) {
+                throw new Error("Configuracion Brevo incompleta");
+            }
+
+            if (
+                !usuario.email ||
+                usuario.email.trim().toLowerCase() !==
+                    destinatario.trim().toLowerCase()
+            ) {
+                console.info("[NovaMarket Email QA] Destinatario omitido");
+                return { status: "skipped" };
+            }
+
+            const response = await fetch(
+                "https://api.brevo.com/v3/smtp/email",
+                {
+                    method: "POST",
+                    headers: {
+                        "api-key": apiKey,
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        sender: {
+                            name: process.env.BREVO_SENDER_NAME || "NovaMarket",
+                            email: remitente
+                        },
+                        to: [{ email: destinatario }],
+                        subject: mensaje.subject,
+                        htmlContent: mensaje.html
+                    }),
+                    signal: AbortSignal.timeout(10000)
+                }
+            );
+
+            if (!response.ok) {
+                console.warn(
+                    "[NovaMarket Email Brevo] HTTP",
+                    response.status
+                );
+                return { status: "failed" };
+            }
+
+            console.info("[NovaMarket Email Brevo] Aceptado:", tipo);
+            return { status: "sent" };
         }
 
         const apiKey = process.env.RESEND_API_KEY;
