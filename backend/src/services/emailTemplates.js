@@ -12,9 +12,20 @@ const moneda = new Intl.NumberFormat("es-AR", {
     currency: "ARS"
 });
 
+function urlImagen(archivo, baseUrl) {
+    const origen = process.env.EMAIL_ASSETS_URL || baseUrl;
+    const url = new URL("/email/" + archivo, origen);
+
+    if (url.protocol !== "https:") {
+        throw new Error("URL HTTPS requerida para imagenes");
+    }
+
+    return escapar(url.href);
+}
+
 function plantilla({ titulo, contenido, boton, ruta, baseUrl }) {
     const destino = escapar(new URL(ruta, baseUrl).href);
-    const header = escapar(new URL("/email/header-oscuro.png", baseUrl).href);
+    const header = urlImagen("header-oscuro.png", baseUrl);
 
     return `<!DOCTYPE html>
 <html lang="es-AR">
@@ -117,7 +128,7 @@ function confirmacionPedido(usuario, pedido, items, baseUrl) {
                 : "¡Gracias por tu compra!",
             contenido: `
                 <p style="text-align:center;">
-                    <img src="${escapar(new URL("/email/compra-exitosa.png", baseUrl).href)}"
+                    <img src="${urlImagen("compra-exitosa.png", baseUrl)}"
                         alt="Pedido recibido" width="120"
                         style="width:120px;height:auto;border:0;">
                 </p>
