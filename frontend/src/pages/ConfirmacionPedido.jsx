@@ -3,9 +3,14 @@ import { formatearFechaArgentina } from "../utils/fechas";
 
 import { Link, useLocation } from "react-router-dom";
 import "./ConfirmacionPedido.css";
+import { useAuth } from "../context/useAuth";
 
 function ConfirmacionPedido() {
   const location = useLocation();
+  const { isAuthenticated, usuario } = useAuth();
+  const puedeVerPedidos = Boolean(
+    isAuthenticated && usuario && usuario.role !== "admin" && usuario.rol !== "admin"
+  );
   const pedido = location.state && location.state.pedido;
 
   if (!pedido || !pedido.id) {
@@ -79,7 +84,7 @@ function ConfirmacionPedido() {
         <h1>
           {cancelado
             ? "Pedido cancelado"
-            : "¡Pedido simulado confirmado!"}
+            : "¡Pedido confirmado!"}
         </h1>
 
         <p className="confirmacion-descripcion">
@@ -193,14 +198,14 @@ function ConfirmacionPedido() {
             to="/productos"
             className="confirmacion-boton"
           >
-            Volver al catálogo
+            Seguir comprando
           </Link>
 
           <Link
-            to="/carrito"
+            to={puedeVerPedidos && conectadoBackend ? "/mis-pedidos" : "/carrito"}
             className="confirmacion-boton confirmacion-boton--secundario"
           >
-            Ir al carrito
+            {puedeVerPedidos && conectadoBackend ? "Ver mis pedidos" : "Ir al carrito"}
           </Link>
         </div>
       </div>

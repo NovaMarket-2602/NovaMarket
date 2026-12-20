@@ -2536,3 +2536,106 @@ textarea {
         padding: 20px;
     }
 }
+
+
+/* NovaMarket - Pasos del checkout */
+
+.checkout-pasos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 28px 0;
+    gap: 8px;
+}
+
+.checkout-pasos li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    color: #475467;
+    font-size: 14px;
+    border-bottom: 3px solid #e2e8f0;
+    padding-bottom: 14px;
+}
+
+.checkout-pasos li span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e8edf5;
+    color: #14213D;
+    font-weight: 600;
+}
+
+.checkout-pasos li.activo {
+    color: #2864F0;
+    border-color: #2864F0;
+}
+
+.checkout-pasos li.activo span {
+    background: #2864F0;
+    color: white;
+}
+
+.checkout-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.checkout-acciones > * {
+    flex: 1;
+    text-align: center;
+}
+
+.checkout-acciones a,
+.checkout button.checkout-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid #2864F0;
+    border-radius: 8px;
+    color: #2864F0;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.checkout button.checkout-secundario {
+    margin-top: 12px;
+}
+
+.checkout button.checkout-secundario:hover {
+    background: #f3f5fc;
+}
+
+.checkout-acciones button {
+    min-height: 44px;
+}
+
+.checkout [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .checkout-pasos li {
+        font-size: 12px;
+    }
+
+    .checkout-acciones {
+        flex-wrap: wrap;
+    }
+
+    .checkout-acciones > * {
+        min-width: 110px;
+    }
+}

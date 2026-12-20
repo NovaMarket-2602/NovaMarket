@@ -26,6 +26,12 @@ function CheckoutAutenticado() {
   const navigate = useNavigate();
 
   const [procesando, setProcesando] = useState(false);
+  const [paso, setPaso] = useState(1);
+
+  function cambiarPaso(numero) {
+    setPaso(numero);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
   const [error, setError] = useState("");
   const [requiereRevision, setRequiereRevision] = useState(false);
 
@@ -108,11 +114,18 @@ function CheckoutAutenticado() {
 
       <p>Esta compra es simulada. No se realizará ningún cobro real.</p>
 
-      <div className="checkout-cuenta">
-        <h2>Datos de tu cuenta</h2>
-        <p><strong>Cliente:</strong> {usuario.nombre}</p>
-        <p><strong>Correo:</strong> {usuario.email}</p>
-      </div>
+      <ol className="checkout-pasos" aria-label="Pasos de compra">
+        {["Revisión", "Datos", "Confirmación"].map((nombre, indice) => (
+          <li
+            key={nombre}
+            className={paso >= indice + 1 ? "activo" : ""}
+            aria-current={paso === indice + 1 ? "step" : undefined}
+          >
+            <span>{indice + 1}</span>
+            <strong>{nombre}</strong>
+          </li>
+        ))}
+      </ol>
 
       {cargando && (
         <p role="status">Consultando tu carrito...</p>
@@ -136,6 +149,7 @@ function CheckoutAutenticado() {
             <p>Tu carrito está vacío.</p>
           ) : (
             <>
+              <div hidden={paso !== 1}>
               <h2>Resumen del pedido</h2>
 
               {carrito.map((producto) => (
@@ -162,6 +176,48 @@ function CheckoutAutenticado() {
                 </p>
               )}
 
+              <div className="checkout-acciones">
+                <Link to="/carrito">Editar carrito</Link>
+                <button
+                  type="button"
+                  disabled={stockInsuficiente || carritoProcesando || requiereRevision}
+                  onClick={() => cambiarPaso(2)}
+                >
+                  Continuar
+                </button>
+              </div>
+              </div>
+
+              {paso === 2 && (
+                <div className="checkout-cuenta">
+                  <h2>Datos de tu cuenta</h2>
+                  <p><strong>Cliente:</strong> {usuario.nombre}</p>
+                  <p><strong>Correo:</strong> {usuario.email}</p>
+
+                  <div className="checkout-acciones">
+                    <button
+                      type="button"
+                      className="checkout-secundario"
+                      onClick={() => cambiarPaso(1)}
+                    >
+                      Volver
+                    </button>
+                    <button
+                      type="button"
+                      disabled={stockInsuficiente || carritoProcesando || requiereRevision}
+                      onClick={() => cambiarPaso(3)}
+                    >
+                      Continuar
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div hidden={paso !== 3}>
+              <h2>Confirmar pedido</h2>
+              <p><strong>Total: {moneda.format(total)}</strong></p>
+              <p>No se realizará ningún cobro real.</p>
+
               <button
                 type="button"
                 className="checkout-confirmar"
@@ -178,6 +234,17 @@ function CheckoutAutenticado() {
                   ? "Procesando pedido..."
                   : "Confirmar pedido simulado"}
               </button>
+
+              {!procesando && !requiereRevision && (
+                <button
+                  type="button"
+                  className="checkout-secundario"
+                  onClick={() => cambiarPaso(2)}
+                >
+                  Volver
+                </button>
+              )}
+              </div>
             </>
           )}
         </>
