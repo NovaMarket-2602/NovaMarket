@@ -1,4 +1,5 @@
 import GaleriaProducto from "../components/GaleriaProducto";
+import ProductCard from "../components/ProductCard";
 import PrecioProducto from "../components/PrecioProducto";
 import { actualizarSeo } from "../utils/seo";
 
@@ -10,10 +11,11 @@ import { useCart } from "../context/useCart";
 
 import {
   obtenerProductoPorId,
+  obtenerProductos,
   obtenerCategorias,
 } from "../services/productosService";
 
-import { adaptarProducto } from "../services/productosAdapter";
+import { adaptarProducto, adaptarProductos } from "../services/productosAdapter";
 import { registrarEvento } from "../services/trackingService";
 
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
@@ -22,6 +24,7 @@ function DetalleProducto() {
   const { id } = useParams();
   const {
     agregarProducto,
+    carrito,
     cargando: carritoCargando,
     procesando: carritoProcesando,
     errorCarga,
@@ -32,6 +35,16 @@ function DetalleProducto() {
   );
 
   const eventosRegistrados = useRef(new Set());
+
+  const [seleccionCantidad, setSeleccionCantidad] = useState({
+    id: null,
+    valor: 1,
+  });
+
+  const [avisoCompra, setAvisoCompra] = useState({
+    id: null,
+    mensaje: "",
+  });
 
   const [estadoApi, setEstadoApi] = useState({
     id: null,
@@ -93,6 +106,40 @@ function DetalleProducto() {
 
   const cargando = USAR_API && estadoApi.id !== id;
   const error = USAR_API ? estadoApi.error : "";
+
+  const [estadoRelacionados, setEstadoRelacionados] = useState({
+    id: null,
+    items: [],
+  });
+
+  const categoriaId = producto?.categoriaId;
+  const categoriaNombre = producto?.categoria;
+
+  useEffect(() => {
+    if (!USAR_API || cargando || error || !categoriaId) return;
+
+    let activo = true;
+
+    obtenerProductos({ categoryId: categoriaId })
+      .then(respuesta => {
+        if (!activo) return;
+
+        const items = adaptarProductos(respuesta.items, [
+          { id: categoriaId, name: categoriaNombre },
+        ]);
+
+        setEstadoRelacionados({ id, items });
+      })
+      .catch(() => {
+        if (activo) {
+          setEstadoRelacionados({ id, items: [] });
+        }
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [id, categoriaId, categoriaNombre, cargando, error]);
 
   // SEO dinámico del producto.
   useEffect(() => {
@@ -179,15 +226,73 @@ function DetalleProducto() {
     );
   }
 
-  const disponible = Number(producto.stock) > 0;
+  const stock = Math.max(0, Math.floor(Number(producto.stock) || 0));
+  const disponible = stock > 0;
 
+  const relacionados = (
+    USAR_API
+      ? estadoRelacionados.id === id
+        ? estadoRelacionados.items
+        : []
+      : productosDemo
+  )
+    .filter(item =>
+      String(item.id) !== String(producto.id) &&
+      item.categoria === producto.categoria &&
+      Number(item.stock) > 0
+    )
+    .slice(0, 4);
 
+  const cantidadEnCarrito = Number(
+    carrito.find(item => String(item.id) === String(producto.id))
+      ?.cantidad || 0
+  );
 
-  const agregarAlCarrito = () => {
-    if (!disponible) return;
+  const maximo = Math.max(0, stock - cantidadEnCarrito);
 
-    agregarProducto(producto);
-  };
+  const cantidad = Math.min(
+    maximo,
+    seleccionCantidad.id === id ? seleccionCantidad.valor : 1
+  );
+
+  const formatoPrecio = new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  });
+
+  const especificaciones = [
+    ["Código", producto.codigo],
+    ["Marca", producto.marca],
+    ["Color", producto.color],
+    ["Categoría", producto.categoria],
+    ["Uso", {
+      OFFICE: "Trabajo",
+      ESTUDIO: "Estudio",
+      GAMING: "Gaming",
+    }[producto.uso]],
+  ].filter(([, valor]) => Boolean(valor));
+
+  function cambiarCantidad(valor) {
+    setSeleccionCantidad({
+      id,
+      valor: Math.max(1, Math.min(maximo, valor)),
+    });
+  }
+
+  async function agregarAlCarrito() {
+    if (!disponible || cantidad < 1 || carritoOcupado) return;
+
+    setAvisoCompra({ id, mensaje: "" });
+
+    const agregado = await agregarProducto(producto, cantidad);
+
+    setAvisoCompra({
+      id,
+      mensaje: agregado
+        ? "Producto agregado al carrito."
+        : "No pudimos agregar el producto. Revisá tu carrito.",
+    });
+  }
 
   return (
     <section
@@ -227,17 +332,57 @@ function DetalleProducto() {
           <p
             className={
               disponible
-                ? "producto-disponible"
+                ? stock <= 3
+                  ? "detalle-stock-bajo"
+                  : "producto-disponible"
                 : "producto-sin-stock"
             }
           >
-            {disponible ? "Disponible" : "Sin stock"}
+            {disponible
+              ? stock <= 3
+                ? "Últimas " + stock + (stock === 1 ? " unidad" : " unidades")
+                : "En stock (" + stock + " disponibles)"
+              : "Sin stock"}
           </p>
+
+          {disponible && (
+            <div className="detalle-cantidad">
+              <span>Cantidad</span>
+
+              <div className="detalle-cantidad-controles">
+                <button
+                  type="button"
+                  aria-label="Disminuir cantidad"
+                  disabled={cantidad <= 1 || carritoOcupado}
+                  onClick={() => cambiarCantidad(cantidad - 1)}
+                >−</button>
+
+                <output aria-live="polite">{cantidad}</output>
+
+                <button
+                  type="button"
+                  aria-label="Aumentar cantidad"
+                  disabled={cantidad >= maximo || carritoOcupado}
+                  onClick={() => cambiarCantidad(cantidad + 1)}
+                >+</button>
+              </div>
+
+              <strong>
+                Subtotal: {formatoPrecio.format(
+                  Number(producto.precio) * cantidad
+                )}
+              </strong>
+
+              {maximo === 0 && (
+                <p>Ya tenés el stock disponible en tu carrito.</p>
+              )}
+            </div>
+          )}
 
           <button
             type="button"
             className="detalle-producto-boton"
-            disabled={!disponible || carritoOcupado}
+            disabled={!disponible || maximo === 0 || carritoOcupado}
             onClick={agregarAlCarrito}
             aria-label={`Agregar ${producto.nombre} al carrito`}
           >
@@ -245,6 +390,12 @@ function DetalleProducto() {
               ? "Agregar al carrito"
               : "Producto sin stock"}
           </button>
+
+          {avisoCompra.id === id && avisoCompra.mensaje && (
+            <p role="status" className="detalle-aviso-compra">
+              {avisoCompra.mensaje}
+            </p>
+          )}
 
           <Link
             to="/carrito"
@@ -254,11 +405,49 @@ function DetalleProducto() {
           </Link>
 
           <p className="detalle-producto-demo">
-            Catálogo de demostración. No se procesan
-            compras reales.
+            Checkout simulado: no se cobra nada.
           </p>
         </div>
       </div>
+
+      {especificaciones.length > 0 && (
+        <section
+          className="detalle-especificaciones"
+          aria-labelledby="titulo-especificaciones"
+        >
+          <h2 id="titulo-especificaciones">Especificaciones</h2>
+
+          <dl>
+            {especificaciones.map(([nombre, valor]) => (
+              <div key={nombre}>
+                <dt>{nombre}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {relacionados.length > 0 && (
+        <section
+          className="detalle-relacionados"
+          aria-labelledby="titulo-relacionados"
+        >
+          <h2 id="titulo-relacionados">
+            Productos relacionados
+          </h2>
+
+          <div className="detalle-relacionados-grid">
+            {relacionados.map(item => (
+              <ProductCard
+                key={item.id}
+                producto={item}
+                onAgregarCarrito={agregarProducto}
+                bloqueado={carritoOcupado}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

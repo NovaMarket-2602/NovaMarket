@@ -2277,3 +2277,151 @@ textarea {
         min-height: 44px;
     }
 }
+
+
+/* NovaMarket - Detalle y selector de cantidad */
+
+.detalle-cantidad {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.detalle-cantidad-controles {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.detalle-cantidad-controles button {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: #f3f5fc;
+    color: #2864F0;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.detalle-cantidad-controles button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.detalle-cantidad-controles output {
+    min-width: 44px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.detalle-cantidad strong {
+    color: #14213D;
+}
+
+.detalle-aviso-compra {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f3f5fc;
+    color: #14213D;
+}
+
+.detalle-especificaciones {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.detalle-especificaciones h2 {
+    margin: 0 0 20px;
+    color: #14213D;
+    font-size: 20px;
+}
+
+.detalle-especificaciones dl {
+    margin: 0;
+}
+
+.detalle-especificaciones dl > div {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detalle-especificaciones dl > div:nth-child(odd) {
+    background: #f3f5fc;
+}
+
+.detalle-especificaciones dt {
+    font-weight: 600;
+}
+
+.detalle-especificaciones dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .detalle-especificaciones {
+        padding: 16px;
+    }
+
+    .detalle-especificaciones dl > div {
+        grid-template-columns: 1fr 1.4fr;
+        gap: 8px;
+        font-size: 14px;
+    }
+}
+
+
+/* NovaMarket - Productos relacionados */
+
+.detalle-stock-bajo {
+    color: #92400e;
+    font-weight: 600;
+}
+
+.detalle-relacionados {
+    margin-top: 32px;
+}
+
+.detalle-relacionados h2 {
+    margin-bottom: 20px;
+    color: #14213D;
+    font-size: 22px;
+}
+
+.detalle-relacionados-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.detalle-relacionados-grid > * {
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .detalle-relacionados-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .detalle-relacionados h2 {
+        font-size: 20px;
+    }
+
+    .detalle-relacionados-grid {
+        gap: 10px;
+    }
+}

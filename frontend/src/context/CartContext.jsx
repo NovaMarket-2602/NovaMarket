@@ -52,18 +52,22 @@ export function CartProvider({ children }) {
     return true;
   };
 
-  const agregarProducto = (producto) => {
-    if (!producto) return;
+  const agregarProducto = (producto, cantidad = 1) => {
+    cantidad = Number(cantidad);
+
+    if (!producto || !Number.isInteger(cantidad) || cantidad < 1) {
+      return false;
+    }
 
     const stock = Number(producto.stock);
     const precio = Number(producto.precio);
 
     if (
       !Number.isFinite(stock) ||
-      stock <= 0 ||
+      stock < cantidad ||
       !Number.isFinite(precio)
     ) {
-      return;
+      return false;
     }
 
     const agregado = actualizarCarrito((actual) => {
@@ -72,7 +76,7 @@ export function CartProvider({ children }) {
       );
 
       if (existente) {
-        if (Number(existente.cantidad) >= stock) {
+        if (Number(existente.cantidad) + cantidad > stock) {
           return actual;
         }
 
@@ -80,7 +84,7 @@ export function CartProvider({ children }) {
           item.id === producto.id
             ? {
                 ...item,
-                cantidad: Number(item.cantidad) + 1,
+                cantidad: Number(item.cantidad) + cantidad,
               }
             : item
         );
@@ -90,7 +94,7 @@ export function CartProvider({ children }) {
         ...actual,
         {
           ...producto,
-          cantidad: 1,
+          cantidad,
         },
       ];
     });
@@ -102,11 +106,12 @@ export function CartProvider({ children }) {
         item_id: producto.codigo ?? String(producto.id),
         catalog_version: producto.versionCatalogo ?? "legacy",
         price: precio,
-        quantity: 1,
-        value: precio,
+        quantity: cantidad,
+        value: precio * cantidad,
         currency: "ARS",
       });
     }
+    return agregado;
   };
 
 const eliminarProducto = (id) => {
