@@ -432,4 +432,11 @@ export const productosAmpliados = [
     "imagenIlustrativa": false,
     "versionCatalogo": "ampliado-27"
   }
-];
+].map(producto => ({
+  ...producto,
+  ...datosImagenProducto(
+    producto.codigo,
+    producto.imagen,
+    producto.versionCatalogo
+  ),
+}));
