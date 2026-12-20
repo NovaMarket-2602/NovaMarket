@@ -79,7 +79,10 @@ function Productos() {
   // Leer la categoría seleccionada desde Home.
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const categoria = searchParams.get("categoria") || "Todas";
+  const categoriasSeleccionadas = [...new Set(
+    searchParams.getAll("categoria").filter(v => v && v !== "Todas")
+  )];
+  const categoria = categoriasSeleccionadas[0] || "Todas";
 
   const [productos, setProductos] = useState(
     USAR_API ? [] : productosDemo
@@ -92,7 +95,10 @@ function Productos() {
     productos.some(p => normalizarUso(p.uso));
 
   const busqueda = searchParams.get("busqueda") || "";
-  const marca = normalizarFiltro(searchParams.get("marca"));
+  const marcasSeleccionadas = [...new Set(
+    searchParams.getAll("marca").map(normalizarFiltro).filter(Boolean)
+  )];
+  const marca = marcasSeleccionadas[0] || "";
   const color = normalizarFiltro(searchParams.get("color"));
   const precioMin = leerPrecio(searchParams.get("precioMin"));
   const precioMax = leerPrecio(searchParams.get("precioMax"));
@@ -320,48 +326,51 @@ function Productos() {
   }, [cargando, error, categoria, categorias]);
 
   // Cambiar la categoría y actualizar la URL.
-  const cambiarCategoria = (nuevaCategoria) => {
-    if (nuevaCategoria === categoria) return;
+  function alternarFiltro(campo, valor) {
+    const seleccionados = campo === "categoria"
+      ? categoriasSeleccionadas
+      : marcasSeleccionadas;
 
-    if (
-      nuevaCategoria !== "Todas" &&
-      categorias.includes(nuevaCategoria)
-    ) {
+    const quitar = seleccionados.includes(valor);
+
+    if (!quitar && !cargando && !error) {
       registrarEvento("filter_applied", {
-        filter_type: "categoria",
-        filter_value: nuevaCategoria,
+        filter_type: campo,
+        filter_value: valor,
       });
     }
 
-    setSearchParams((anteriores) => {
+    setSearchParams(anteriores => {
       const parametros = new URLSearchParams(anteriores);
-
       parametros.delete("pagina");
+      parametros.delete(campo);
 
-      if (nuevaCategoria === "Todas") {
-        parametros.delete("categoria");
-      } else {
-        parametros.set("categoria", nuevaCategoria);
-      }
+      const siguientes = quitar
+        ? seleccionados.filter(v => v !== valor)
+        : [...seleccionados, valor];
 
+      siguientes.forEach(v => parametros.append(campo, v));
       return parametros;
     });
-  };
+  }
 
   // Incluir la categoría recibida desde Home
   // aunque todavía no tenga productos de demostración.
   const opcionesCategoria = [
-    ...new Set(["Todas", ...categorias, categoria]),
+    ...new Set([...categorias, ...categoriasSeleccionadas].filter(v => v !== "Todas")),
   ];
 
-  const marcas = obtenerOpciones(productos, "marca", marca);
+  const marcas = [...new Map([
+    ...marcasSeleccionadas.map(v => [v, v]),
+    ...obtenerOpciones(productos, "marca", marca)
+  ]).entries()];
   const colores = obtenerOpciones(productos, "color", color);
 
   // Combinar búsqueda, categoría, marca y color.
   const productosFiltrados = productos.filter((producto) => {
     const coincideCategoria =
-      categoria === "Todas" ||
-      producto.categoria === categoria;
+      categoriasSeleccionadas.length === 0 ||
+      categoriasSeleccionadas.includes(producto.categoria);
 
     const coincideUso =
       !uso || normalizarUso(producto.uso) === uso;
@@ -371,7 +380,8 @@ function Productos() {
       .includes(busqueda.trim().toLowerCase());
 
     const coincideMarca =
-      !marca || normalizarFiltro(producto.marca) === marca;
+      marcasSeleccionadas.length === 0 ||
+      marcasSeleccionadas.includes(normalizarFiltro(producto.marca));
 
     const coincideColor =
       !color || normalizarFiltro(producto.color) === color;
@@ -402,6 +412,36 @@ function Productos() {
     productosFiltrados.sort(
       (a, b) => Number(b.precio) - Number(a.precio)
     );
+  }
+
+  const filtrosActivos = [
+    ...categoriasSeleccionadas.map(v => ({
+      campo: "categoria", valor: v, etiqueta: v
+    })),
+    ...marcasSeleccionadas.map(v => ({
+      campo: "marca", valor: v,
+      etiqueta: marcas.find(([valor]) => valor === v)?.[1] || v
+    })),
+    ...(uso ? [{ campo: "uso", etiqueta: USOS[uso] }] : []),
+    ...(color ? [{ campo: "color", etiqueta: color }] : []),
+    ...(busqueda ? [{ campo: "busqueda", etiqueta: busqueda }] : []),
+    ...(precioMin !== "" ? [{
+      campo: "precioMin", etiqueta: "Desde $" + precioMin
+    }] : []),
+    ...(precioMax !== "" ? [{
+      campo: "precioMax", etiqueta: "Hasta $" + precioMax
+    }] : []),
+    ...(soloStock ? [{
+      campo: "stock", etiqueta: "Solo con stock"
+    }] : [])
+  ];
+
+  function quitarFiltro(filtro) {
+    if (["categoria", "marca"].includes(filtro.campo)) {
+      alternarFiltro(filtro.campo, filtro.valor);
+    } else {
+      cambiarFiltro(filtro.campo, "");
+    }
   }
 
   const productosPorPagina = 12;
@@ -475,23 +515,19 @@ function Productos() {
           <h2>Filtros</h2>
 
           <div className="filtros-avanzados">
-      <div className="filtros">
-        <label htmlFor="categoria">
-          Filtrar por categoría:
-        </label>
-
-        <select
-          id="categoria"
-          value={categoria}
-          onChange={(e) => cambiarCategoria(e.target.value)}
-        >
-          {opcionesCategoria.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
+      <fieldset className="catalogo-opciones">
+          <legend>Categorías</legend>
+          {opcionesCategoria.map(cat => (
+            <label key={cat}>
+              <input
+                type="checkbox"
+                checked={categoriasSeleccionadas.includes(cat)}
+                onChange={() => alternarFiltro("categoria", cat)}
+              />
+              <span>{cat}</span>
+            </label>
           ))}
-        </select>
-      </div>
+        </fieldset>
 
         {mostrarFiltroUso && (
           <div className="filtros">
@@ -513,22 +549,19 @@ function Productos() {
           </div>
         )}
 
-        <div className="filtros">
-          <label htmlFor="filtro-marca">Marca:</label>
-
-          <select
-            id="filtro-marca"
-            value={marca}
-            onChange={e => cambiarFiltro("marca", e.target.value)}
-          >
-            <option value="">Todas las marcas</option>
-            {marcas.map(([valor, etiqueta]) => (
-              <option key={valor} value={valor}>
-                {etiqueta}
-              </option>
-            ))}
-          </select>
-        </div>
+        <fieldset className="catalogo-opciones">
+          <legend>Marcas</legend>
+          {marcas.map(([valor, etiqueta]) => (
+            <label key={valor}>
+              <input
+                type="checkbox"
+                checked={marcasSeleccionadas.includes(valor)}
+                onChange={() => alternarFiltro("marca", valor)}
+              />
+              <span>{etiqueta}</span>
+            </label>
+          ))}
+        </fieldset>
 
         <div className="filtros">
           <label htmlFor="filtro-color">Color:</label>
@@ -645,6 +678,22 @@ function Productos() {
         </div>
           </div>
 
+      {filtrosActivos.length > 0 && (
+        <div className="catalogo-chips" aria-label="Filtros activos">
+          {filtrosActivos.map(filtro => (
+            <button
+              type="button"
+              key={filtro.campo + ":" + (filtro.valor || "")}
+              onClick={() => quitarFiltro(filtro)}
+              aria-label={"Quitar filtro " + filtro.etiqueta}
+            >
+              {filtro.etiqueta}
+              <span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {cargando ? (
         <p role="status">Cargando productos...</p>
       ) : error ? (
@@ -663,16 +712,20 @@ function Productos() {
             className="catalogo-vacio__imagen"
           />
           <h2>
-            {categoria !== "Todas" &&
-            !productos.some(p => p.categoria === categoria)
+            {categoriasSeleccionadas.length > 0 &&
+            !productos.some(p =>
+              categoriasSeleccionadas.includes(p.categoria)
+            )
               ? "¡Todavía hay mucho por descubrir!"
               : busqueda.trim()
                 ? "No encontramos lo que buscás"
                 : "Ampliá tus opciones"}
           </h2>
           <p role="status">
-            {categoria !== "Todas" &&
-            !productos.some(p => p.categoria === categoria)
+            {categoriasSeleccionadas.length > 0 &&
+            !productos.some(p =>
+              categoriasSeleccionadas.includes(p.categoria)
+            )
               ? "Por el momento, no hay productos disponibles en esta categoría. Encontrá otras opciones en nuestro catálogo."
               : busqueda.trim()
                 ? "Probá con otras palabras o explorá nuestras categorías para encontrar lo que necesitás."

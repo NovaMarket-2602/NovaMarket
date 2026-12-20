@@ -2200,3 +2200,80 @@ textarea {
         padding: 4px;
     }
 }
+
+
+/* NovaMarket - Filtros multiples y etiquetas activas */
+
+.catalogo-opciones {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.catalogo-opciones legend {
+    color: #14213D;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.catalogo-opciones label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.catalogo-opciones input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #2864F0;
+}
+
+.catalogo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.catalogo-chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cbd8eb;
+    border-radius: 24px;
+    background: #eef4ff;
+    color: #14213D;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.catalogo-chips button span {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.catalogo-chips button:hover {
+    background: #dce8ff;
+}
+
+.catalogo-chips button:focus-visible,
+.catalogo-opciones input:focus-visible {
+    outline: 2px solid #2864F0;
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .catalogo-opciones label {
+        min-height: 44px;
+    }
+}
