@@ -97,6 +97,14 @@ function Productos() {
   const precioMin = leerPrecio(searchParams.get("precioMin"));
   const precioMax = leerPrecio(searchParams.get("precioMax"));
 
+  const soloStock = searchParams.get("stock") === "true";
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+
+  const paginaSolicitada = Math.max(
+    1,
+    parseInt(searchParams.get("pagina"), 10) || 1
+  );
+
   const ordenSolicitado = searchParams.get("orden");
 
   const orden = ["precio-asc", "precio-desc"].includes(ordenSolicitado)
@@ -134,6 +142,10 @@ function Productos() {
 
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
+
+      if (campo !== "pagina") {
+        parametros.delete("pagina");
+      }
 
       if (valor) {
         parametros.set(campo, valor);
@@ -196,7 +208,7 @@ function Productos() {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
-      ["categoria", "uso", "marca", "color", "busqueda", "precioMin", "precioMax", "orden"].forEach(
+      ["categoria", "uso", "marca", "color", "busqueda", "precioMin", "precioMax", "orden", "stock", "pagina"].forEach(
         campo => parametros.delete(campo)
       );
 
@@ -207,6 +219,8 @@ function Productos() {
   function cambiarBusqueda(valor) {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
+
+      parametros.delete("pagina");
 
       if (valor) {
         parametros.set("busqueda", valor);
@@ -322,6 +336,8 @@ function Productos() {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
+      parametros.delete("pagina");
+
       if (nuevaCategoria === "Todas") {
         parametros.delete("categoria");
       } else {
@@ -372,7 +388,8 @@ function Productos() {
       coincideBusqueda &&
       coincideMarca &&
       coincideColor &&
-      coincidePrecio;
+      coincidePrecio &&
+      (!soloStock || Number(producto.stock) > 0);
   });
 
   if (orden === "precio-asc") {
@@ -387,13 +404,37 @@ function Productos() {
     );
   }
 
+  const productosPorPagina = 12;
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(productosFiltrados.length / productosPorPagina)
+  );
+
+  const paginaActual = Math.min(
+    paginaSolicitada,
+    totalPaginas
+  );
+
+  const productosVisibles = productosFiltrados.slice(
+    (paginaActual - 1) * productosPorPagina,
+    paginaActual * productosPorPagina
+  );
+
+  function cambiarPagina(pagina) {
+    cambiarFiltro("pagina", pagina === 1 ? "" : String(pagina));
+    document.getElementById("titulo-catalogo")?.scrollIntoView({
+      block: "start"
+    });
+  }
+
   const handleAgregarCarrito = (producto) => {
     agregarProducto(producto);
   };
 
   return (
     <section className="productos">
-      <h1>Catálogo de productos</h1>
+      <h1 id="titulo-catalogo">Catálogo de productos</h1>
 
       <p>
         Explorá productos para trabajar, estudiar y disfrutar.
@@ -413,7 +454,27 @@ function Productos() {
         />
       </div>
 
-      <div className="filtros-avanzados">
+      <button
+        type="button"
+        className="catalogo-filtros-toggle"
+        aria-expanded={filtrosAbiertos}
+        aria-controls="panel-filtros"
+        onClick={() => setFiltrosAbiertos(valor => !valor)}
+      >
+        {filtrosAbiertos ? "Ocultar filtros" : "Filtrar"}
+      </button>
+
+      <div className="catalogo-layout">
+        <aside
+          id="panel-filtros"
+          aria-label="Filtros del catálogo"
+          className={filtrosAbiertos
+            ? "catalogo-sidebar abierta"
+            : "catalogo-sidebar"}
+        >
+          <h2>Filtros</h2>
+
+          <div className="filtros-avanzados">
       <div className="filtros">
         <label htmlFor="categoria">
           Filtrar por categoría:
@@ -534,7 +595,40 @@ function Productos() {
           />
         </div>
 
-        <div className="filtros">
+        <label className="catalogo-stock">
+          <input
+            type="checkbox"
+            checked={soloStock}
+            onChange={e =>
+              cambiarFiltro("stock", e.target.checked ? "true" : "")
+            }
+          />
+          Solo con stock
+        </label>
+      </div>
+
+      {(categoria !== "Todas" || uso || marca || color || busqueda ||
+        precioMin !== "" || precioMax !== "" || orden || soloStock) && (
+        <button
+          type="button"
+          className="limpiar-filtros"
+          onClick={limpiarFiltros}
+        >
+          Limpiar búsqueda y filtros
+        </button>
+      )}
+
+        </aside>
+
+        <div className="catalogo-resultados">
+          <div className="catalogo-barra">
+            <p role="status">
+              {!cargando && !error && !rangoInvalido
+                ? productosFiltrados.length + " productos"
+                : ""}
+            </p>
+
+                    <div className="filtros">
           <label htmlFor="orden-productos">
             Ordenar por:
           </label>
@@ -549,18 +643,7 @@ function Productos() {
             <option value="precio-desc">Mayor precio</option>
           </select>
         </div>
-      </div>
-
-      {(categoria !== "Todas" || uso || marca || color || busqueda ||
-        precioMin !== "" || precioMax !== "" || orden) && (
-        <button
-          type="button"
-          className="limpiar-filtros"
-          onClick={limpiarFiltros}
-        >
-          Limpiar búsqueda y filtros
-        </button>
-      )}
+          </div>
 
       {cargando ? (
         <p role="status">Cargando productos...</p>
@@ -605,7 +688,7 @@ function Productos() {
         </div>
       ) : (
         <div className="productos-grid">
-          {productosFiltrados.map((producto) => (
+          {productosVisibles.map((producto) => (
             <ProductCard
               key={producto.id}
               producto={producto}
@@ -615,6 +698,48 @@ function Productos() {
           ))}
         </div>
       )}
+          {!cargando && !error && !rangoInvalido &&
+            totalPaginas > 1 && (
+              <nav
+                className="catalogo-paginacion"
+                aria-label="Paginación del catálogo"
+              >
+                <button
+                  type="button"
+                  disabled={paginaActual === 1}
+                  onClick={() => cambiarPagina(paginaActual - 1)}
+                >
+                  Anterior
+                </button>
+
+                {Array.from(
+                  { length: totalPaginas },
+                  (_, i) => i + 1
+                ).map(pagina => (
+                  <button
+                    type="button"
+                    key={pagina}
+                    aria-current={paginaActual === pagina
+                      ? "page"
+                      : undefined}
+                    aria-label={"Página " + pagina}
+                    onClick={() => cambiarPagina(pagina)}
+                  >
+                    {pagina}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={paginaActual === totalPaginas}
+                  onClick={() => cambiarPagina(paginaActual + 1)}
+                >
+                  Siguiente
+                </button>
+              </nav>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
