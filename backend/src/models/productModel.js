@@ -159,7 +159,7 @@ const productModel = {
         const query = `
             UPDATE products
             SET ${fields.join(', ')}
-            WHERE id = ${paramIndex}
+            WHERE id = $${paramIndex}
             AND (to_jsonb(products) ->> 'catalog_archived')
                 IS DISTINCT FROM 'true'
             RETURNING *
