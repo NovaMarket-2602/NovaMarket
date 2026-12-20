@@ -149,10 +149,13 @@ const actualizarCantidad = (id, cantidad) => {
         return actual;
       }
 
-      const nuevaCantidad = Math.max(
-        1,
-        Math.min(Number(cantidad) || 1, stock)
-      );
+      const numero = Number(cantidad);
+
+      if (!Number.isInteger(numero) || numero < 1) {
+        return actual;
+      }
+
+      const nuevaCantidad = Math.min(numero, Math.floor(stock));
 
       if (Number(existente.cantidad) === nuevaCantidad) {
         return actual;

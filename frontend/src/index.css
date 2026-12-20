@@ -2425,3 +2425,114 @@ textarea {
         gap: 10px;
     }
 }
+
+
+/* NovaMarket - Carrito final */
+
+.carrito-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.carrito-encabezado h1 {
+    margin: 0;
+    color: #14213D;
+}
+
+.carrito-vaciar {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #b42318;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #b42318;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.carrito-vaciar:hover:not(:disabled) {
+    background: #fff1f0;
+}
+
+.carrito-vaciar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.carrito-resumen-subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 12px;
+    color: #303846;
+}
+
+.carrito-envio {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #475467;
+    margin-bottom: 18px;
+}
+
+.carrito-item-info {
+    min-width: 0;
+}
+
+.carrito-item-info h2 {
+    overflow-wrap: anywhere;
+}
+
+.carrito-item-info .producto-disponible,
+.carrito-item-info .producto-sin-stock,
+.carrito-item-info .detalle-stock-bajo {
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+.carrito .cantidad-controles button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.carrito .cantidad-controles input {
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+.carrito-eliminar {
+    min-height: 44px;
+}
+
+.carrito-boton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .carrito-encabezado h1 {
+        font-size: 22px;
+    }
+
+    .carrito-item {
+        gap: 12px;
+    }
+
+    .carrito-imagen {
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+    }
+
+    .carrito-item h2 {
+        font-size: 16px;
+    }
+
+    .carrito-resumen {
+        padding: 20px;
+    }
+}
