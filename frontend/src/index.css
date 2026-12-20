@@ -1567,3 +1567,238 @@ textarea {
 .catalogo-vacio .limpiar-filtros {
     margin: 0;
 }
+
+
+/* NovaMarket - Navbar y Footer responsive final */
+
+.nm-header {
+    background: #14213D;
+    padding: 16px 24px;
+}
+
+.nm-header nav.navbar-principal {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.nm-header .nm-logo img {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+    padding: 8px 12px;
+    background: #ffffff;
+    border-radius: 10px;
+}
+
+.nm-header .nm-menu-toggle {
+    display: none;
+}
+
+.nm-header .navbar-enlaces {
+    width: auto;
+    gap: 16px;
+}
+
+.nm-header .navbar-enlaces a,
+.nm-header .nm-carrito {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nm-header .nm-carrito {
+    flex-shrink: 0;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.nm-header .nm-carrito-contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #2864F0;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nm-header a:focus-visible,
+.nm-footer a:focus-visible,
+.nm-footer summary:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+.nm-footer {
+    padding: 40px 24px 20px;
+}
+
+.nm-footer .site-footer__content {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    align-items: start;
+    gap: 32px;
+}
+
+.nm-footer-marca img {
+    display: block;
+    width: 200px;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 16px;
+}
+
+.nm-footer-marca p,
+.nm-footer-lista p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.nm-footer-grupo summary {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 16px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.nm-footer-grupo summary::-webkit-details-marker {
+    display: none;
+}
+
+.nm-footer-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nm-footer-lista a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.nm-footer-lista a:hover {
+    text-decoration: underline;
+    color: #93b4ff;
+}
+
+.nm-footer .site-footer__legal {
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .nm-header {
+        padding: 12px 16px;
+    }
+
+    .nm-header nav.navbar-principal {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 12px;
+    }
+
+    .nm-header .nm-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: transparent;
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .nm-header .nm-logo {
+        justify-self: center;
+        min-width: 0;
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .nm-header .nm-logo img {
+        width: 160px;
+    }
+
+    .nm-header .nm-carrito {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .nm-header .nm-carrito-texto {
+        display: none;
+    }
+
+    .nm-header .navbar-buscador {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        max-width: none;
+    }
+
+    .nm-header .navbar-enlaces {
+        display: none;
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+    }
+
+    .nm-header .navbar-enlaces.nm-menu-abierto {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px 0;
+        border-top: 1px solid #ffffff40;
+    }
+
+    .nm-footer .site-footer__content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .nm-footer-grupo {
+        border-bottom: 1px solid #ffffff40;
+    }
+
+    .nm-footer-grupo summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        margin-bottom: 0;
+    }
+
+    .nm-footer-grupo summary::after {
+        content: "+";
+        font-size: 20px;
+    }
+
+    .nm-footer-grupo[open] summary::after {
+        content: "−";
+    }
+
+    .nm-footer-lista {
+        padding: 8px 0 16px;
+    }
+
+    .nm-footer-lista a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
