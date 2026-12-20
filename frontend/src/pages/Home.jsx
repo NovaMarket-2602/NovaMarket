@@ -1,3 +1,4 @@
+import ProductosDestacados from "../components/ProductosDestacados";
 import icono0 from "../assets/diseno-final/icono-computacion.svg";
 import icono1 from "../assets/diseno-final/icono-perifericos.svg";
 import icono2 from "../assets/diseno-final/icono-muebles.svg";
@@ -69,6 +70,8 @@ function Home() {
           ))}
         </div>
       </section>
+
+      <ProductosDestacados />
     </>
   );
 }

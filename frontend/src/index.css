@@ -1897,3 +1897,73 @@ textarea {
         gap: 8px;
     }
 }
+
+
+/* NovaMarket - Productos destacados */
+
+.destacados-home {
+    width: 100%;
+    max-width: 1200px;
+    margin: 32px auto 48px;
+    padding: 0 24px;
+    box-sizing: border-box;
+}
+
+.destacados-home__encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.destacados-home__encabezado h2 {
+    color: #14213D;
+    font-size: 26px;
+    margin: 0;
+}
+
+.destacados-home__encabezado a {
+    color: #2864F0;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.destacados-home__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.destacados-home__grid .product-card {
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .destacados-home__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .destacados-home {
+        padding: 0 16px;
+        margin: 24px auto;
+    }
+
+    .destacados-home__encabezado h2 {
+        font-size: 21px;
+    }
+
+    .destacados-home__grid {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .destacados-home__grid {
+        grid-template-columns: 1fr;
+    }
+}
