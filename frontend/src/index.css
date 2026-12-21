@@ -2639,3 +2639,171 @@ textarea {
         min-width: 110px;
     }
 }
+
+/* NovaMarket - Menu de cuenta por rol */
+
+.nm-header .nm-perfil {
+    position: relative;
+    min-width: 0;
+}
+
+.nm-header .nm-perfil-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 6px;
+    background: transparent;
+    min-height: 44px;
+}
+
+.nm-header .nm-perfil-toggle:hover {
+    background: #ffffff15;
+}
+
+.nm-header .nm-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2864F0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.nm-header .nm-avatar-admin {
+    border-radius: 8px;
+}
+
+.nm-header .nm-perfil-nombre {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nm-header .nm-perfil-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 100;
+    width: 250px;
+    max-width: calc(100vw - 32px);
+    padding: 8px;
+    background: #ffffff;
+    color: #303846;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #14213d26;
+}
+
+.nm-header .nm-perfil-identidad {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+.nm-header .nm-perfil-identidad small {
+    color: #475467;
+}
+
+.nm-header .nm-perfil-menu a,
+.nm-header .nm-perfil-menu button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: transparent;
+    color: #14213D;
+    text-align: left;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nm-header .nm-perfil-menu button {
+    color: #b42318;
+    margin-top: 4px;
+}
+
+.nm-header .nm-perfil-menu a:hover,
+.nm-header .nm-perfil-menu button:hover {
+    background: #F3F5F8;
+}
+
+.nm-header .nm-perfil-menu a:focus-visible,
+.nm-header .nm-perfil-menu button:focus-visible {
+    outline: 2px solid #2864F0;
+    outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+    .nm-header .nm-perfil-toggle {
+        width: 100%;
+    }
+
+    .nm-header .nm-perfil-nombre {
+        max-width: none;
+        flex: 1;
+        text-align: left;
+    }
+
+    .nm-header .nm-perfil-menu {
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin-top: 8px;
+        box-shadow: none;
+    }
+}
+
+/* Correccion de distribucion del menu de cuenta */
+.nm-header .nm-perfil-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+}
+
+.nm-header .nm-perfil-identidad {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: left;
+    white-space: normal;
+    word-break: normal;
+}
+
+.nm-header .nm-perfil-menu a,
+.nm-header .nm-perfil-menu button {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    white-space: normal;
+}
+
+@media (max-width: 900px) {
+    .nm-header .nm-perfil {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .nm-header .nm-perfil-toggle {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .nm-header .nm-perfil-menu {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

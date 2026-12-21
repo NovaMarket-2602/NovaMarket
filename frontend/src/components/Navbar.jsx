@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
@@ -10,8 +10,28 @@ function Navbar() {
   const navigate = useNavigate();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
+  const [perfilAbierto, setPerfilAbierto] = useState(false);
+  const perfilRef = useRef(null);
+  const botonPerfilRef = useRef(null);
+  const nombre = String(usuario?.nombre || (isAdmin ? "Admin" : "Cliente")).trim();
+  const inicial = nombre.charAt(0).toUpperCase() || "?";
+
+  useEffect(() => {
+    if (!perfilAbierto) return;
+
+    function detectarClic(event) {
+      if (!perfilRef.current?.contains(event.target)) {
+        setPerfilAbierto(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", detectarClic);
+    return () => document.removeEventListener("pointerdown", detectarClic);
+  }, [perfilAbierto]);
+
   function cerrarMenu() {
     setMenuAbierto(false);
+    setPerfilAbierto(false);
   }
 
   function buscarProducto(event) {
@@ -49,8 +69,13 @@ function Navbar() {
         aria-label="Navegación principal"
         onKeyDown={(event) => {
           if (event.key === "Escape") {
-            cerrarMenu();
-            document.getElementById("nm-menu-toggle")?.focus();
+            if (perfilAbierto) {
+              setPerfilAbierto(false);
+              botonPerfilRef.current?.focus();
+            } else if (menuAbierto) {
+              cerrarMenu();
+              document.getElementById("nm-menu-toggle")?.focus();
+            }
           }
         }}
       >
@@ -115,23 +140,47 @@ function Navbar() {
           </Link>
 
           {isAuthenticated ? (
-            <>
-              {isAdmin ? (
-                <Link to="/admin" onClick={cerrarMenu}>
-                  Administración
-                </Link>
-              ) : (
-                <Link to="/mis-pedidos" onClick={cerrarMenu}>
-                  Mis pedidos
-                </Link>
-              )}
-
-              <span>Hola, {usuario?.nombre}</span>
-
-              <button type="button" onClick={cerrarSesion}>
-                Cerrar sesión
+            <div className="nm-perfil" ref={perfilRef}>
+              <button
+                ref={botonPerfilRef}
+                type="button"
+                className="nm-perfil-toggle"
+                aria-label="Menú de mi cuenta"
+                aria-expanded={perfilAbierto}
+                aria-controls="nm-perfil-menu"
+                onClick={() => setPerfilAbierto((actual) => !actual)}
+              >
+                <span className={`nm-avatar${isAdmin ? " nm-avatar-admin" : ""}`}>
+                  {inicial}
+                </span>
+                <span className="nm-perfil-nombre">{nombre}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" strokeWidth="2"
+                  aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
-            </>
+
+              {perfilAbierto && (
+                <div id="nm-perfil-menu" className="nm-perfil-menu">
+                  <div className="nm-perfil-identidad">
+                    <strong>{nombre}</strong>
+                    <small>{isAdmin ? "Administrador" : "Mi cuenta"}</small>
+                  </div>
+
+                  <Link
+                    to={isAdmin ? "/admin" : "/mis-pedidos"}
+                    onClick={cerrarMenu}
+                  >
+                    {isAdmin ? "Panel de administración" : "Mis pedidos"}
+                  </Link>
+
+                  <button type="button" onClick={cerrarSesion}>
+                    Cerrar sesión
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link to="/login" onClick={cerrarMenu}>
               Ingresar
