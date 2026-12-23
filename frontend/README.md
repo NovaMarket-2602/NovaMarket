@@ -1,207 +1,245 @@
-# NovaMarket E-commerce 🛒
+# NovaMarket — Frontend
 
-Proyecto de e-commerce tecnológico desarrollado por el Grupo 2602 de Talently Lab.
+Aplicación web de comercio electrónico tecnológico.
+Talently Lab — Equipo 2602.
 
-## Frontend
+## Estado del MVP
 
-Aplicación web desarrollada con React y Vite para el MVP de NovaMarket.
+Frontend integrado con la API REST de NovaMarket.
+QA funcional del MVP aprobado el 22 de diciembre de 2026.
 
-El proyecto se encuentra en desarrollo y actualmente utiliza datos de prueba mientras se coordinan las integraciones con Backend y los diseños definitivos de UX/UI.
+La aplicación dispone de dos modos de funcionamiento:
+
+- DEMO: datos locales y compras simuladas.
+- Full Stack: integración con Backend y PostgreSQL.
 
 ## Tecnologías
 
-- React
-- JavaScript
-- Vite
-- React Router
-- CSS
-- Context API
-- localStorage
-- Git y GitHub
+- React 19.
+- Vite 8.
+- JavaScript.
+- React Router 7.
+- Context API.
+- CSS responsive.
+- ESLint.
+- localStorage.
+- Git y GitHub.
 
-## Instalación
+## Funcionalidades implementadas
 
-Clonar el repositorio:
+### Inicio y catálogo
 
-`git clone https://github.com/crysty72/novamarket-frontend.git`
+- Carrusel responsive.
+- Navegación por categorías.
+- Productos destacados.
+- Catálogo ampliado de 27 productos en QA.
+- Búsqueda y filtros múltiples.
+- Filtros por categoría, marca, uso, color, precio y stock.
+- Ordenamiento y paginación.
+- Etiquetas de filtros activos.
+- Estados de carga, error y resultados vacíos.
 
-Ingresar al proyecto:
+### Detalle de producto
 
-`cd novamarket-frontend`
+- Galería de imágenes.
+- Información de precio y disponibilidad.
+- Selector de cantidades.
+- Validación de stock.
+- Productos relacionados.
 
-Instalar dependencias:
+### Carrito y checkout
 
-`npm install`
+- Carrito local y carrito autenticado.
+- Agregado y eliminación de productos.
+- Actualización de cantidades.
+- Vaciado del carrito con confirmación.
+- Cálculo de subtotales y total.
+- Checkout en tres pasos.
+- Confirmación de pedidos simulados.
+- Checkout de invitados sujeto a configuración QA.
 
-Ejecutar el proyecto:
+### Autenticación
 
-`npm run dev`
+- Registro de clientes.
+- Inicio y cierre de sesión.
+- Gestión de sesión mediante AuthContext.
+- Autenticación JWT.
+- Rutas protegidas por roles.
+- Menú de perfil responsive.
+- Historial de pedidos del cliente.
 
-Verificar el código:
+### Administración
 
-`npm run lint`
-
-Generar la versión de producción:
-
-`npm run build`
-
-## Estado del desarrollo
-
-### Semana 1 — Análisis y planificación
-
-- Identificación de vistas y componentes del MVP.
-- Propuesta de stack tecnológico.
-- Mapa de navegación.
-- Documentación inicial de arquitectura.
-
-### Semana 2 — Arquitectura y componentización
-
-- Organización de carpetas del proyecto.
-- Documentación inicial de componentes y props.
-- Planificación de las rutas.
-- Implementación inicial de CartContext.
-- Definición de responsabilidades del estado local y global.
-- Revisión de diseño con UX/UI pendiente.
-
-### Funcionalidades implementadas
-
-- Página de inicio.
-- Navbar y navegación con React Router.
-- Catálogo con productos de prueba.
-- Búsqueda de productos.
-- Filtros por categoría.
-- Detalle individual de productos.
-- Disponibilidad de stock.
-- Carrito de compras.
-- Agregar y eliminar productos del carrito.
-- Modificación de cantidades.
-- Cálculo del total.
-- Persistencia del carrito mediante localStorage.
-
-### Funcionalidades pendientes
-
-- Integración con API de Backend.
-- Registro e inicio de sesión.
-- AuthContext y rutas protegidas.
-- Checkout simulado y confirmación de pedidos.
 - Panel administrativo.
-- Aplicación del diseño definitivo de Figma.
+- Gestión de productos.
+- Actualización de precios y stock.
+- Activación y desactivación de productos.
+- Consulta y gestión de pedidos.
 
-## Arquitectura de carpetas
+## Arquitectura
 
-- **src/assets/**: recursos visuales.
-- **src/components/**: componentes reutilizables de interfaz.
-- **src/pages/**: páginas completas de la aplicación.
-- **src/context/**: estado compartido mediante Context API.
-- **src/data/**: datos de prueba utilizados durante el desarrollo.
-- **src/services/**: futura comunicación con la API de Backend.
-- **src/routes/**: documentación y futura organización de rutas y protecciones.
-- **src/styles/**: organización de estilos.
-- **src/App.jsx**: configuración de las rutas actuales.
-- **src/main.jsx**: inicialización de React y proveedores globales.
+| Directorio | Responsabilidad |
+|---|---|
+| public/ | Recursos públicos |
+| src/assets/ | Imágenes y recursos visuales |
+| src/components/ | Componentes reutilizables |
+| src/context/ | Estado global y sesión |
+| src/data/ | Datos DEMO y recursos del catálogo |
+| src/pages/ | Vistas de la aplicación |
+| src/services/ | Comunicación con la API |
+| src/utils/ | Funciones auxiliares |
+| src/routes/ | Documentación y organización de rutas |
 
-## Decisiones de arquitectura
+La navegación principal se configura en src/App.jsx.
+La inicialización de React se realiza en src/main.jsx.
+
+## Gestión del estado
+
+### CartContext
+
+Centraliza las operaciones del carrito, cantidades,
+totales y persistencia local en el modo correspondiente.
+
+El carrito autenticado utiliza los servicios del Backend.
+
+### AuthContext
+
+Gestiona la sesión, autenticación y datos del usuario.
 
 ### Estado local
 
-Se utiliza `useState` para información que pertenece a un componente o pantalla.
+Se utiliza para formularios, filtros, galerías,
+selectores de cantidades y estados de interfaz.
 
-Ejemplos:
+Los precios definitivos, permisos, disponibilidad y
+creación de pedidos Full Stack se validan en Backend.
 
-- Texto ingresado en el buscador.
-- Categoría seleccionada.
-- Filtros del catálogo.
-- Estados visuales de formularios cuando se implementen.
+## Rutas
 
-### Estado global
+| Ruta | Vista | Acceso |
+|---|---|---|
+| / | Inicio | Público |
+| /productos | Catálogo | Público |
+| /productos/:id | Detalle | Público |
+| /carrito | Carrito | Público |
+| /checkout | Checkout | Según sesión y modo |
+| /confirmacion | Confirmación | Según flujo de compra |
+| /login | Inicio de sesión | Público |
+| /registro | Registro | Público |
+| /mis-pedidos | Historial de pedidos | Cliente |
+| /admin | Panel administrativo | Administrador |
+| /admin/productos | Gestión de productos | Administrador |
+| /admin/pedidos | Gestión de pedidos | Administrador |
+| /acceso-denegado | Acceso denegado | Público |
+| * | Página no encontrada | Público |
 
-Se utiliza Context API para información compartida entre distintas páginas y componentes.
+## Instalación
 
-**CartContext — Implementado**
+Entorno utilizado durante el cierre técnico:
 
-Centraliza:
+- Node.js 22.24.0.
+- npm 10.9.9.
 
-- Productos del carrito.
-- Agregado y eliminación de artículos.
-- Actualización de cantidades.
-- Cantidad total de artículos.
-- Cálculo del importe total.
-- Persistencia con localStorage.
+Desde Git Bash:
 
-**AuthContext — Pendiente**
+```bash
+git clone https://github.com/NovaMarket-2602/NovaMarket.git
+cd NovaMarket/frontend
+npm ci
+```
 
-Se propone utilizarlo para compartir la información de sesión y autenticación, sujeto a la integración con Backend.
+Utilizar la rama de entrega acordada por el equipo.
 
-### Datos y servicios
+## Variables de entorno
 
-Actualmente, el catálogo utiliza productos de prueba almacenados en `src/data/productosDemo.js`.
+| Variable | Descripción |
+|---|---|
+| VITE_USAR_API | Habilita la integración con Backend |
+| VITE_API_URL | URL base del Backend |
+| VITE_CATALOGO_AMPLIADO | Habilita recursos del catálogo ampliado |
+| VITE_TRACKING_QA | Habilita instrumentación de pruebas |
 
-La carpeta `src/services` está preparada para centralizar las futuras llamadas HTTP.
+Las variables VITE_ son públicas en el navegador.
+Nunca deben contener contraseñas ni claves privadas.
 
-Los precios, el stock, los permisos y la creación de pedidos deberán ser validados por Backend. Los cálculos del carrito en Frontend son preliminares.
+### Modo DEMO
 
-## Navegación actual
+Desde frontend:
 
-- `/` — Inicio.
-- `/productos` — Catálogo.
-- `/productos/:id` — Detalle de producto.
-- `/carrito` — Carrito de compras.
-- `/login` — Ruta temporal.
-- `*` — Página no encontrada.
+```bash
+VITE_USAR_API=false npm run dev
+```
 
-Los nombres definitivos de las rutas deberán acordarse con el equipo.
+### Modo Full Stack local
 
-## Componentización
+Con el Backend previamente configurado y ejecutándose:
 
-Se prioriza la reutilización de componentes para evitar duplicar código.
+```bash
+VITE_USAR_API=true VITE_API_URL=http://localhost:3000 npm run dev
+```
 
-Componentes existentes:
+El origen indicado por Vite debe estar autorizado
+en FRONTEND_URL del Backend.
 
-- Navbar
-- ProductCard
+## Verificaciones
 
-Componentes previstos según el MVP:
+Desde frontend:
 
-- Footer
-- ProductSearch
-- CategoryFilter
-- CartItem
-- CartSummary
-- AuthForm
-- CheckoutForm
-- ProductForm
-- LoadingSpinner
-- EmptyState
-- ErrorMessage
+```bash
+npm run lint
+npm run build
+npm run preview
+```
 
-Las propiedades, estados visuales y componentes definitivos se ajustarán de acuerdo con el prototipo de UX/UI.
+## Analítica QA
 
-## Coordinación con el equipo
+Eventos instrumentados:
 
-**UX/UI:** validar estructura visual, componentes, diseño responsive y estados de interfaz.
+- view_item_list
+- view_item
+- filter_applied
+- add_to_cart
+- remove_from_cart
+- view_cart
+- begin_checkout
+- purchase
 
-**Backend:** acordar contratos de API, autenticación, datos de productos, stock y pedidos.
+La instrumentación de pruebas no implica una conexión
+con Google Analytics ni con otro proveedor externo.
 
-**PM:** validar la arquitectura y la prioridad del flujo de compra como invitado, incluyendo la propuesta de registro posterior al checkout.
+## Despliegue
 
-**QA:** revisar los criterios de aceptación y casos de prueba.
+- Plataforma: Vercel.
+- Framework: Vite.
+- Directorio de aplicación: frontend.
+- Directorio de salida: dist.
+- Configuración de navegación SPA: vercel.json.
 
-## Repositorio
+La URL definitiva se documentará una vez aprobada
+y verificada por el equipo.
 
-Repositorio inicial privado de Frontend:
+## Seguridad y alcance
 
-https://github.com/crysty72/novamarket-frontend
-
-El repositorio y la estrategia de integración definitiva deberán acordarse con el equipo.
+- No se procesan pagos reales.
+- No incorporar secretos en variables VITE_.
+- No publicar credenciales de cuentas QA.
+- La protección visual de rutas no sustituye
+  la autorización realizada por el Backend.
 
 ## Equipo
 
-**Proyecto:** NovaMarket E-commerce
+Talently Lab — Equipo 2602.
 
-**Grupo:** 2602 — Talently Lab
+Desarrollo Frontend inicial: Cristina Carrizo.
 
-**Frontend inicial:** Cristina Carrizo
+Proyecto colaborativo con participación de Frontend,
+Backend, UX/UI, QA, Marketing, Data Analytics y PM.
 
-## Nota
+## Documentación relacionada
 
-Proyecto en desarrollo. La arquitectura y los componentes constituyen una implementación y propuesta inicial, sujetas a revisión y aprobación del equipo.
+- [Proyecto principal](../README.md)
+- [Backend](../backend/README.md)
+
+---
+
+NovaMarket — Tecnología, innovación y experiencia digital.
