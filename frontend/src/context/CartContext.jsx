@@ -1,13 +1,19 @@
+import { DEMO_AMPLIADA } from "../data/catalogoDemo";
+
 
 import { useEffect, useRef, useState } from "react";
 import { CartContext } from "./cartContextBase";
 import { registrarEvento } from "../services/trackingService";
 
+const CART_STORAGE_KEY = DEMO_AMPLIADA
+  ? "novamarket-carrito-ampliado27"
+  : "novamarket-carrito";
+
 export function CartProvider({ children }) {
   const [carrito, setCarrito] = useState(() => {
     try {
       const carritoGuardado = localStorage.getItem(
-        "novamarket-carrito"
+        CART_STORAGE_KEY
       );
 
       if (!carritoGuardado) return [];
@@ -27,7 +33,7 @@ export function CartProvider({ children }) {
     carritoRef.current = carrito;
 
     localStorage.setItem(
-      "novamarket-carrito",
+      CART_STORAGE_KEY,
       JSON.stringify(carrito)
     );
   }, [carrito]);
@@ -46,18 +52,22 @@ export function CartProvider({ children }) {
     return true;
   };
 
-  const agregarProducto = (producto) => {
-    if (!producto) return;
+  const agregarProducto = (producto, cantidad = 1) => {
+    cantidad = Number(cantidad);
+
+    if (!producto || !Number.isInteger(cantidad) || cantidad < 1) {
+      return false;
+    }
 
     const stock = Number(producto.stock);
     const precio = Number(producto.precio);
 
     if (
       !Number.isFinite(stock) ||
-      stock <= 0 ||
+      stock < cantidad ||
       !Number.isFinite(precio)
     ) {
-      return;
+      return false;
     }
 
     const agregado = actualizarCarrito((actual) => {
@@ -66,7 +76,7 @@ export function CartProvider({ children }) {
       );
 
       if (existente) {
-        if (Number(existente.cantidad) >= stock) {
+        if (Number(existente.cantidad) + cantidad > stock) {
           return actual;
         }
 
@@ -74,7 +84,7 @@ export function CartProvider({ children }) {
           item.id === producto.id
             ? {
                 ...item,
-                cantidad: Number(item.cantidad) + 1,
+                cantidad: Number(item.cantidad) + cantidad,
               }
             : item
         );
@@ -84,7 +94,7 @@ export function CartProvider({ children }) {
         ...actual,
         {
           ...producto,
-          cantidad: 1,
+          cantidad,
         },
       ];
     });
@@ -94,12 +104,14 @@ export function CartProvider({ children }) {
     if (agregado) {
       registrarEvento("add_to_cart", {
         item_id: producto.codigo ?? String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         price: precio,
-        quantity: 1,
-        value: precio,
+        quantity: cantidad,
+        value: precio * cantidad,
         currency: "ARS",
       });
     }
+    return agregado;
   };
 
 const eliminarProducto = (id) => {
@@ -116,6 +128,7 @@ const eliminarProducto = (id) => {
   if (eliminado) {
     registrarEvento("remove_from_cart", {
       item_id: producto.codigo ?? String(producto.id),
+      catalog_version: producto.versionCatalogo ?? "legacy",
       price: Number(producto.precio),
       quantity: Number(producto.cantidad),
       currency: "ARS",
@@ -136,10 +149,13 @@ const actualizarCantidad = (id, cantidad) => {
         return actual;
       }
 
-      const nuevaCantidad = Math.max(
-        1,
-        Math.min(Number(cantidad) || 1, stock)
-      );
+      const numero = Number(cantidad);
+
+      if (!Number.isInteger(numero) || numero < 1) {
+        return actual;
+      }
+
+      const nuevaCantidad = Math.min(numero, Math.floor(stock));
 
       if (Number(existente.cantidad) === nuevaCantidad) {
         return actual;

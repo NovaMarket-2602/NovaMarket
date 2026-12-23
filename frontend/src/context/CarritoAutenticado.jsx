@@ -94,18 +94,33 @@ export function CarritoAutenticado({ children }) {
     }
   }
 
-  function agregarProducto(producto) {
-    if (!producto || Number(producto.stock) <= 0) {
+  function agregarProducto(producto, cantidad = 1) {
+    cantidad = Number(cantidad);
+
+    if (!producto || !Number.isInteger(cantidad) || cantidad < 1) {
+      return false;
+    }
+
+    const stock = Number(producto.stock);
+    const existente = carrito.find(
+      item => String(item.id) === String(producto.id)
+    );
+
+    if (
+      !Number.isFinite(stock) ||
+      Number(existente?.cantidad || 0) + cantidad > stock
+    ) {
       return false;
     }
 
     return operar(
-      () => agregarItem(token, producto.id, 1),
+      () => agregarItem(token, producto.id, cantidad),
       () => registrarEvento("add_to_cart", {
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         price: Number(producto.precio),
-        quantity: 1,
-        value: Number(producto.precio),
+        quantity: cantidad,
+        value: Number(producto.precio) * cantidad,
         currency: "ARS",
       })
     );
@@ -134,6 +149,7 @@ export function CarritoAutenticado({ children }) {
       () => eliminarItem(token, id),
       () => registrarEvento("remove_from_cart", {
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
         currency: "ARS",

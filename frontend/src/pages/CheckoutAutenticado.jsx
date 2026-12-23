@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { crearPedidoAutenticado } from "../services/checkoutService";
-import { registrarEvento } from "../services/trackingService";
+import { registrarEvento, registrarCompra } from "../services/trackingService";
 import "./ExperienciaCompra.css";
 
 const moneda = new Intl.NumberFormat("es-AR", {
@@ -26,6 +26,12 @@ function CheckoutAutenticado() {
   const navigate = useNavigate();
 
   const [procesando, setProcesando] = useState(false);
+  const [paso, setPaso] = useState(1);
+
+  function cambiarPaso(numero) {
+    setPaso(numero);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
   const [error, setError] = useState("");
   const [requiereRevision, setRequiereRevision] = useState(false);
 
@@ -47,6 +53,7 @@ function CheckoutAutenticado() {
       currency: "ARS",
       items: carrito.map((producto) => ({
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         item_name: producto.nombre,
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
@@ -78,6 +85,8 @@ function CheckoutAutenticado() {
     try {
       const pedido = await crearPedidoAutenticado(token);
 
+      registrarCompra(pedido, carrito);
+
       recargarCarrito();
 
       navigate("/confirmacion", {
@@ -87,7 +96,7 @@ function CheckoutAutenticado() {
 
     } catch (error) {
       setError(
-        error.message || "No se pudo confirmar el pedido."
+        error.message || "No pudimos confirmar tu pedido. Revisá su estado antes de volver a intentarlo."
       );
 
       setRequiereRevision(true);
@@ -105,11 +114,18 @@ function CheckoutAutenticado() {
 
       <p>Esta compra es simulada. No se realizará ningún cobro real.</p>
 
-      <div className="checkout-cuenta">
-        <h2>Datos de tu cuenta</h2>
-        <p><strong>Cliente:</strong> {usuario.nombre}</p>
-        <p><strong>Correo:</strong> {usuario.email}</p>
-      </div>
+      <ol className="checkout-pasos" aria-label="Pasos de compra">
+        {["Revisión", "Datos", "Confirmación"].map((nombre, indice) => (
+          <li
+            key={nombre}
+            className={paso >= indice + 1 ? "activo" : ""}
+            aria-current={paso === indice + 1 ? "step" : undefined}
+          >
+            <span>{indice + 1}</span>
+            <strong>{nombre}</strong>
+          </li>
+        ))}
+      </ol>
 
       {cargando && (
         <p role="status">Consultando tu carrito...</p>
@@ -133,6 +149,7 @@ function CheckoutAutenticado() {
             <p>Tu carrito está vacío.</p>
           ) : (
             <>
+              <div hidden={paso !== 1}>
               <h2>Resumen del pedido</h2>
 
               {carrito.map((producto) => (
@@ -150,8 +167,7 @@ function CheckoutAutenticado() {
               <h2 className="checkout-total">Total estimado: {moneda.format(total)}</h2>
 
               <p>
-                El Backend verificará los precios y el stock
-                antes de registrar el pedido.
+                Verificaremos los precios y la disponibilidad de los productos antes de confirmar tu pedido.
               </p>
 
               {stockInsuficiente && (
@@ -159,6 +175,48 @@ function CheckoutAutenticado() {
                   Revisá las cantidades disponibles.
                 </p>
               )}
+
+              <div className="checkout-acciones">
+                <Link to="/carrito">Editar carrito</Link>
+                <button
+                  type="button"
+                  disabled={stockInsuficiente || carritoProcesando || requiereRevision}
+                  onClick={() => cambiarPaso(2)}
+                >
+                  Continuar
+                </button>
+              </div>
+              </div>
+
+              {paso === 2 && (
+                <div className="checkout-cuenta">
+                  <h2>Datos de tu cuenta</h2>
+                  <p><strong>Cliente:</strong> {usuario.nombre}</p>
+                  <p><strong>Correo:</strong> {usuario.email}</p>
+
+                  <div className="checkout-acciones">
+                    <button
+                      type="button"
+                      className="checkout-secundario"
+                      onClick={() => cambiarPaso(1)}
+                    >
+                      Volver
+                    </button>
+                    <button
+                      type="button"
+                      disabled={stockInsuficiente || carritoProcesando || requiereRevision}
+                      onClick={() => cambiarPaso(3)}
+                    >
+                      Continuar
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div hidden={paso !== 3}>
+              <h2>Confirmar pedido</h2>
+              <p><strong>Total: {moneda.format(total)}</strong></p>
+              <p>No se realizará ningún cobro real.</p>
 
               <button
                 type="button"
@@ -176,6 +234,17 @@ function CheckoutAutenticado() {
                   ? "Procesando pedido..."
                   : "Confirmar pedido simulado"}
               </button>
+
+              {!procesando && !requiereRevision && (
+                <button
+                  type="button"
+                  className="checkout-secundario"
+                  onClick={() => cambiarPaso(2)}
+                >
+                  Volver
+                </button>
+              )}
+              </div>
             </>
           )}
         </>

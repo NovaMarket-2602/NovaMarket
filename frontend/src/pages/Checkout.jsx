@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
-import { registrarEvento } from "../services/trackingService";
+import { registrarEvento, registrarCompra } from "../services/trackingService";
 import { crearPedidoDemo } from "../services/pedidosDemoService";
 import { crearPedidoInvitado } from "../services/checkoutService";
 
@@ -21,6 +21,12 @@ function Checkout() {
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState("");
   const [datosValidados, setDatosValidados] = useState(false);
+  const [paso, setPaso] = useState(1);
+
+  function cambiarPaso(numero) {
+    setPaso(numero);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
   const [procesando, setProcesando] = useState(false);
 
   const eventoRegistrado = useRef(false);
@@ -39,6 +45,7 @@ function Checkout() {
       currency: "ARS",
       items: carrito.map((producto) => ({
         item_id: producto.codigo || String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         item_name: producto.nombre,
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
@@ -150,6 +157,7 @@ function Checkout() {
     if (!validarFormulario()) return;
 
     setDatosValidados(true);
+    cambiarPaso(3);
   };
 
   const confirmarPedido = async () => {
@@ -210,6 +218,8 @@ function Checkout() {
         pedido = crearPedidoDemo({ carrito });
       }
 
+      registrarCompra(pedido, carrito);
+
       vaciarCarrito();
 
       if (claveStorage) {
@@ -224,7 +234,7 @@ function Checkout() {
     } catch (error) {
       setDatosValidados(false);
       setErrorGeneral(
-        error.message || "No se pudo confirmar el pedido."
+        error.message || "No pudimos confirmar tu pedido. Revisá su estado antes de volver a intentarlo."
       );
 
       pedidoEnProceso.current = false;
@@ -234,7 +244,7 @@ function Checkout() {
 
   return (
     <section className="checkout">
-      <h1>Checkout como invitado</h1>
+      <h1>Finalizar compra como invitado</h1>
 
       <p>
         Esta compra es simulada. No se realizará
@@ -251,7 +261,21 @@ function Checkout() {
         </div>
       ) : (
         <>
-          <h2>Paso 1 — Resumen del pedido</h2>
+          <ol className="checkout-pasos" aria-label="Pasos de compra">
+            {["Revisión", "Datos", "Confirmación"].map((nombre, indice) => (
+              <li
+                key={nombre}
+                className={paso >= indice + 1 ? "activo" : ""}
+                aria-current={paso === indice + 1 ? "step" : undefined}
+              >
+                <span>{indice + 1}</span>
+                <strong>{nombre}</strong>
+              </li>
+            ))}
+          </ol>
+
+          <div hidden={paso !== 1}>
+          <h2>Resumen del pedido</h2>
 
           {carrito.map((producto) => (
             <article key={producto.id}>
@@ -274,12 +298,22 @@ function Checkout() {
           </h2>
 
           <p>
-            Los precios y el stock deberán ser
-            validados por el Backend antes de
-            realizar pedidos reales.
+            Verificaremos los precios y la disponibilidad de los productos antes de confirmar tu pedido.
           </p>
 
-          <h2>Paso 2 — Datos del cliente</h2>
+          <div className="checkout-acciones">
+            <Link to="/carrito">Editar carrito</Link>
+            <button type="button" onClick={() => {
+              setErrorGeneral("");
+              if (validarCarrito()) cambiarPaso(2);
+            }}>
+              Continuar
+            </button>
+          </div>
+          </div>
+
+          <div hidden={paso !== 2}>
+          <h2>Datos del cliente</h2>
 
           <p>
             Utilizá datos ficticios para esta demostración.
@@ -383,10 +417,21 @@ function Checkout() {
 
             <p>* Campos obligatorios</p>
 
-            <button type="submit" disabled={procesando}>
-              Validar datos
-            </button>
+            <div className="checkout-acciones">
+              <button
+                type="button"
+                className="checkout-secundario"
+                disabled={procesando}
+                onClick={() => cambiarPaso(1)}
+              >
+                Volver
+              </button>
+              <button type="submit" disabled={procesando}>
+                Continuar
+              </button>
+            </div>
           </form>
+          </div>
 
           {errorGeneral && (
             <p role="alert" className="mensaje-error">
@@ -394,9 +439,9 @@ function Checkout() {
             </p>
           )}
 
-          {datosValidados && !errorGeneral && (
+          {paso === 3 && datosValidados && !errorGeneral && (
             <div className="checkout-confirmacion">
-              <h2>Paso 3 — Confirmar pedido</h2>
+              <h2>Confirmar pedido</h2>
 
               <p role="status">
                 Datos validados correctamente.
@@ -422,9 +467,19 @@ function Checkout() {
             </div>
           )}
 
-          <Link to="/carrito">
-            Volver al carrito
-          </Link>
+          {paso === 3 && !procesando && (
+            <button
+              type="button"
+              className="checkout-secundario"
+              onClick={() => {
+                setDatosValidados(false);
+                setErrorGeneral("");
+                cambiarPaso(2);
+              }}
+            >
+              Volver a mis datos
+            </button>
+          )}
         </>
       )}
     </section>

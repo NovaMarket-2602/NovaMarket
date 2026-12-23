@@ -90,8 +90,38 @@ ADD COLUMN IF NOT EXISTS code VARCHAR(30);
 ALTER TABLE products
 ADD COLUMN IF NOT EXISTS regular_price DECIMAL(10, 2);
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_products_code
-ON products(code);
+-- Compatibilidad con catalogos anteriores y versionados.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM pg_attribute
+        WHERE attrelid = 'products'::regclass
+          AND attname = 'catalog_version'
+          AND NOT attisdropped
+    ) THEN
+        IF to_regclass('idx_products_code') IS NOT NULL
+           OR (
+               SELECT COUNT(*)
+               FROM pg_index
+               WHERE indrelid = 'products'::regclass
+                 AND indisunique
+                 AND indisvalid
+                 AND indexrelid IN (
+                     to_regclass('idx_products_version_code'),
+                     to_regclass('idx_products_active_code')
+                 )
+           ) <> 2
+        THEN
+            RAISE EXCEPTION
+                'Catalogo versionado con indices inconsistentes';
+        END IF;
+    ELSE
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_products_code
+        ON products(code);
+    END IF;
+END;
+$$;
 
 -- Garantizar un único carrito activo por usuario
 CREATE UNIQUE INDEX IF NOT EXISTS idx_carts_active_user

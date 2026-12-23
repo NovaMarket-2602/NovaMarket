@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const dotenv = require('dotenv');
@@ -28,6 +29,26 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Imagenes publicas para correos transaccionales
+const emailAssets = [
+    'header-oscuro.png',
+    'compra-exitosa.png'
+];
+
+for (const archivo of emailAssets) {
+    app.get('/email/' + archivo, (req, res) => {
+        res.setHeader(
+            'Cross-Origin-Resource-Policy',
+            'cross-origin'
+        );
+
+        res.sendFile(
+            path.join(__dirname, '..', 'public', 'email', archivo),
+            { maxAge: '1d' }
+        );
+    });
+}
 
 // Rutas
 const authRoutes = require('./routes/authRoutes');

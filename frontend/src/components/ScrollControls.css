@@ -68,3 +68,10 @@
         transform: none;
     }
 }
+
+/* Evitar superposiciones de controles en dispositivos moviles */
+@media (max-width: 768px) {
+    .scroll-controls {
+        display: none;
+    }
+}

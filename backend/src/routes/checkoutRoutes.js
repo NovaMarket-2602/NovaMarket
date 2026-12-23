@@ -1,4 +1,5 @@
 const express = require('express');
+
 const router = express.Router();
 
 const checkoutController = require('../controllers/checkoutController');
@@ -8,13 +9,13 @@ const {
 } = require('../middleware/authMiddleware');
 
 // Limite global de solicitudes para pruebas locales.
-const LIMITE_SOLICITUDES = 60;
+const LIMITE_SOLICITUDES = process.env.NODE_ENV === 'production' ? 10 : 60;
 const VENTANA_MS = 60000;
 
 let inicioVentana = Date.now();
 let solicitudes = 0;
 
-// Restringir checkout invitado al entorno QA local.
+// Restringir checkout invitado a entornos QA habilitados.
 function soloQA(req, res, next) {
 
     const direccionesLocales = [
@@ -23,11 +24,17 @@ function soloQA(req, res, next) {
         '::ffff:127.0.0.1'
     ];
 
-    if (
-        process.env.NODE_ENV !== 'development' ||
-        process.env.SEED_QA !== 'true' ||
-        !direccionesLocales.includes(req.socket.remoteAddress)
-    ) {
+    const qaLocal =
+        process.env.NODE_ENV === 'development' &&
+        process.env.SEED_QA === 'true' &&
+        direccionesLocales.includes(req.socket.remoteAddress);
+
+    const qaOnline =
+        process.env.NODE_ENV === 'production' &&
+        process.env.SEED_QA === 'false' &&
+        process.env.QA_GUEST_CHECKOUT_ENABLED === 'true';
+
+    if (!qaLocal && !qaOnline) {
         return res.status(403).json({
             success: false,
             message: 'Checkout invitado no habilitado.'
@@ -36,6 +43,7 @@ function soloQA(req, res, next) {
 
     next();
 }
+
 
 // Limitar solicitudes al checkout invitado.
 function limitarSolicitudes(req, res, next) {
@@ -73,7 +81,7 @@ router.post(
     checkoutController.create
 );
 
-// Checkout invitado exclusivo de QA local.
+// Checkout invitado exclusivo de QA habilitado.
 router.post(
     '/guest',
     soloQA,

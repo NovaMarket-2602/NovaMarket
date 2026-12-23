@@ -1,9 +1,10 @@
+import estadoVacio from "../assets/ux/empty_state_sin_productos.svg";
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ProductCard from "../components/ProductCard";
-import { productosDemo } from "../data/productosDemo";
+import { catalogoDemo as productosDemo } from "../data/catalogoDemo";
 import { useCart } from "../context/useCart";
 
 import {
@@ -16,6 +17,17 @@ import { registrarEvento } from "../services/trackingService";
 
 // API desactivada hasta que Backend esté disponible.
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
+
+const USOS = {
+  OFFICE: "Trabajo",
+  ESTUDIO: "Estudio",
+  GAMING: "Gaming",
+};
+
+function normalizarUso(valor) {
+  const uso = String(valor ?? "").trim().toUpperCase();
+  return Object.hasOwn(USOS, uso) ? uso : "";
+}
 
 function normalizarFiltro(valor) {
   return String(valor ?? "").trim().toLowerCase();
@@ -67,17 +79,37 @@ function Productos() {
   // Leer la categoría seleccionada desde Home.
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const categoria = searchParams.get("categoria") || "Todas";
+  const categoriasSeleccionadas = [...new Set(
+    searchParams.getAll("categoria").filter(v => v && v !== "Todas")
+  )];
+  const categoria = categoriasSeleccionadas[0] || "Todas";
 
   const [productos, setProductos] = useState(
     USAR_API ? [] : productosDemo
   );
 
+  const uso = normalizarUso(searchParams.get("uso"));
+
+  const mostrarFiltroUso =
+    Boolean(uso) ||
+    productos.some(p => normalizarUso(p.uso));
+
   const busqueda = searchParams.get("busqueda") || "";
-  const marca = normalizarFiltro(searchParams.get("marca"));
+  const marcasSeleccionadas = [...new Set(
+    searchParams.getAll("marca").map(normalizarFiltro).filter(Boolean)
+  )];
+  const marca = marcasSeleccionadas[0] || "";
   const color = normalizarFiltro(searchParams.get("color"));
   const precioMin = leerPrecio(searchParams.get("precioMin"));
   const precioMax = leerPrecio(searchParams.get("precioMax"));
+
+  const soloStock = searchParams.get("stock") === "true";
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+
+  const paginaSolicitada = Math.max(
+    1,
+    parseInt(searchParams.get("pagina"), 10) || 1
+  );
 
   const ordenSolicitado = searchParams.get("orden");
 
@@ -92,15 +124,18 @@ function Productos() {
 
   function cambiarFiltro(campo, valor, reemplazarHistorial = false) {
     const filtroRegistrable =
-      campo === "marca" || campo === "color";
+      ["marca", "color", "uso"].includes(campo);
 
     if (filtroRegistrable) {
-      const valorActual = campo === "marca" ? marca : color;
+      const valoresActuales = { marca, color, uso };
+      const valorActual = valoresActuales[campo];
 
       if (valor === valorActual) return;
 
       const valorValido = productos.some(
-        producto => normalizarFiltro(producto[campo]) === valor
+        producto => campo === "uso"
+          ? normalizarUso(producto.uso) === valor
+          : normalizarFiltro(producto[campo]) === valor
       );
 
       if (valor && valorValido && !cargando && !error) {
@@ -113,6 +148,10 @@ function Productos() {
 
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
+
+      if (campo !== "pagina") {
+        parametros.delete("pagina");
+      }
 
       if (valor) {
         parametros.set(campo, valor);
@@ -175,7 +214,7 @@ function Productos() {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
-      ["categoria", "marca", "color", "busqueda", "precioMin", "precioMax", "orden"].forEach(
+      ["categoria", "uso", "marca", "color", "busqueda", "precioMin", "precioMax", "orden", "stock", "pagina"].forEach(
         campo => parametros.delete(campo)
       );
 
@@ -186,6 +225,8 @@ function Productos() {
   function cambiarBusqueda(valor) {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
+
+      parametros.delete("pagina");
 
       if (valor) {
         parametros.set("busqueda", valor);
@@ -285,53 +326,62 @@ function Productos() {
   }, [cargando, error, categoria, categorias]);
 
   // Cambiar la categoría y actualizar la URL.
-  const cambiarCategoria = (nuevaCategoria) => {
-    if (nuevaCategoria === categoria) return;
+  function alternarFiltro(campo, valor) {
+    const seleccionados = campo === "categoria"
+      ? categoriasSeleccionadas
+      : marcasSeleccionadas;
 
-    if (
-      nuevaCategoria !== "Todas" &&
-      categorias.includes(nuevaCategoria)
-    ) {
+    const quitar = seleccionados.includes(valor);
+
+    if (!quitar && !cargando && !error) {
       registrarEvento("filter_applied", {
-        filter_type: "categoria",
-        filter_value: nuevaCategoria,
+        filter_type: campo,
+        filter_value: valor,
       });
     }
 
-    setSearchParams((anteriores) => {
+    setSearchParams(anteriores => {
       const parametros = new URLSearchParams(anteriores);
+      parametros.delete("pagina");
+      parametros.delete(campo);
 
-      if (nuevaCategoria === "Todas") {
-        parametros.delete("categoria");
-      } else {
-        parametros.set("categoria", nuevaCategoria);
-      }
+      const siguientes = quitar
+        ? seleccionados.filter(v => v !== valor)
+        : [...seleccionados, valor];
 
+      siguientes.forEach(v => parametros.append(campo, v));
       return parametros;
     });
-  };
+  }
 
   // Incluir la categoría recibida desde Home
   // aunque todavía no tenga productos de demostración.
   const opcionesCategoria = [
-    ...new Set(["Todas", ...categorias, categoria]),
+    ...new Set([...categorias, ...categoriasSeleccionadas].filter(v => v !== "Todas")),
   ];
 
-  const marcas = obtenerOpciones(productos, "marca", marca);
+  const marcas = [...new Map([
+    ...marcasSeleccionadas.map(v => [v, v]),
+    ...obtenerOpciones(productos, "marca", marca)
+  ]).entries()];
   const colores = obtenerOpciones(productos, "color", color);
 
   // Combinar búsqueda, categoría, marca y color.
   const productosFiltrados = productos.filter((producto) => {
     const coincideCategoria =
-      categoria === "Todas" ||
-      producto.categoria === categoria;
+      categoriasSeleccionadas.length === 0 ||
+      categoriasSeleccionadas.includes(producto.categoria);
+
+    const coincideUso =
+      !uso || normalizarUso(producto.uso) === uso;
 
     const coincideBusqueda = producto.nombre
       .toLowerCase()
       .includes(busqueda.trim().toLowerCase());
 
     const coincideMarca =
-      !marca || normalizarFiltro(producto.marca) === marca;
+      marcasSeleccionadas.length === 0 ||
+      marcasSeleccionadas.includes(normalizarFiltro(producto.marca));
 
     const coincideColor =
       !color || normalizarFiltro(producto.color) === color;
@@ -344,10 +394,12 @@ function Productos() {
       (precioMax === "" || precio <= Number(precioMax));
 
     return coincideCategoria &&
+      coincideUso &&
       coincideBusqueda &&
       coincideMarca &&
       coincideColor &&
-      coincidePrecio;
+      coincidePrecio &&
+      (!soloStock || Number(producto.stock) > 0);
   });
 
   if (orden === "precio-asc") {
@@ -362,13 +414,67 @@ function Productos() {
     );
   }
 
+  const filtrosActivos = [
+    ...categoriasSeleccionadas.map(v => ({
+      campo: "categoria", valor: v, etiqueta: v
+    })),
+    ...marcasSeleccionadas.map(v => ({
+      campo: "marca", valor: v,
+      etiqueta: marcas.find(([valor]) => valor === v)?.[1] || v
+    })),
+    ...(uso ? [{ campo: "uso", etiqueta: USOS[uso] }] : []),
+    ...(color ? [{ campo: "color", etiqueta: color }] : []),
+    ...(busqueda ? [{ campo: "busqueda", etiqueta: busqueda }] : []),
+    ...(precioMin !== "" ? [{
+      campo: "precioMin", etiqueta: "Desde $" + precioMin
+    }] : []),
+    ...(precioMax !== "" ? [{
+      campo: "precioMax", etiqueta: "Hasta $" + precioMax
+    }] : []),
+    ...(soloStock ? [{
+      campo: "stock", etiqueta: "Solo con stock"
+    }] : [])
+  ];
+
+  function quitarFiltro(filtro) {
+    if (["categoria", "marca"].includes(filtro.campo)) {
+      alternarFiltro(filtro.campo, filtro.valor);
+    } else {
+      cambiarFiltro(filtro.campo, "");
+    }
+  }
+
+  const productosPorPagina = 12;
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(productosFiltrados.length / productosPorPagina)
+  );
+
+  const paginaActual = Math.min(
+    paginaSolicitada,
+    totalPaginas
+  );
+
+  const productosVisibles = productosFiltrados.slice(
+    (paginaActual - 1) * productosPorPagina,
+    paginaActual * productosPorPagina
+  );
+
+  function cambiarPagina(pagina) {
+    cambiarFiltro("pagina", pagina === 1 ? "" : String(pagina));
+    document.getElementById("titulo-catalogo")?.scrollIntoView({
+      block: "start"
+    });
+  }
+
   const handleAgregarCarrito = (producto) => {
     agregarProducto(producto);
   };
 
   return (
     <section className="productos">
-      <h1>Catálogo de productos</h1>
+      <h1 id="titulo-catalogo">Catálogo de productos</h1>
 
       <p>
         Explorá productos para trabajar, estudiar y disfrutar.
@@ -388,41 +494,74 @@ function Productos() {
         />
       </div>
 
-      <div className="filtros-avanzados">
-      <div className="filtros">
-        <label htmlFor="categoria">
-          Filtrar por categoría:
-        </label>
+      <button
+        type="button"
+        className="catalogo-filtros-toggle"
+        aria-expanded={filtrosAbiertos}
+        aria-controls="panel-filtros"
+        onClick={() => setFiltrosAbiertos(valor => !valor)}
+      >
+        {filtrosAbiertos ? "Ocultar filtros" : "Filtrar"}
+      </button>
 
-        <select
-          id="categoria"
-          value={categoria}
-          onChange={(e) => cambiarCategoria(e.target.value)}
+      <div className="catalogo-layout">
+        <aside
+          id="panel-filtros"
+          aria-label="Filtros del catálogo"
+          className={filtrosAbiertos
+            ? "catalogo-sidebar abierta"
+            : "catalogo-sidebar"}
         >
-          {opcionesCategoria.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
+          <h2>Filtros</h2>
+
+          <div className="filtros-avanzados">
+      <fieldset className="catalogo-opciones">
+          <legend>Categorías</legend>
+          {opcionesCategoria.map(cat => (
+            <label key={cat}>
+              <input
+                type="checkbox"
+                checked={categoriasSeleccionadas.includes(cat)}
+                onChange={() => alternarFiltro("categoria", cat)}
+              />
+              <span>{cat}</span>
+            </label>
           ))}
-        </select>
-      </div>
+        </fieldset>
 
-        <div className="filtros">
-          <label htmlFor="filtro-marca">Marca:</label>
+        {mostrarFiltroUso && (
+          <div className="filtros">
+            <label htmlFor="filtro-uso">Uso:</label>
+            <select
+              id="filtro-uso"
+              value={uso}
+              onChange={e =>
+                cambiarFiltro("uso", e.target.value)
+              }
+            >
+              <option value="">Todos los usos</option>
+              {Object.entries(USOS).map(([valor, etiqueta]) => (
+                <option key={valor} value={valor}>
+                  {etiqueta}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-          <select
-            id="filtro-marca"
-            value={marca}
-            onChange={e => cambiarFiltro("marca", e.target.value)}
-          >
-            <option value="">Todas las marcas</option>
-            {marcas.map(([valor, etiqueta]) => (
-              <option key={valor} value={valor}>
-                {etiqueta}
-              </option>
-            ))}
-          </select>
-        </div>
+        <fieldset className="catalogo-opciones">
+          <legend>Marcas</legend>
+          {marcas.map(([valor, etiqueta]) => (
+            <label key={valor}>
+              <input
+                type="checkbox"
+                checked={marcasSeleccionadas.includes(valor)}
+                onChange={() => alternarFiltro("marca", valor)}
+              />
+              <span>{etiqueta}</span>
+            </label>
+          ))}
+        </fieldset>
 
         <div className="filtros">
           <label htmlFor="filtro-color">Color:</label>
@@ -489,7 +628,40 @@ function Productos() {
           />
         </div>
 
-        <div className="filtros">
+        <label className="catalogo-stock">
+          <input
+            type="checkbox"
+            checked={soloStock}
+            onChange={e =>
+              cambiarFiltro("stock", e.target.checked ? "true" : "")
+            }
+          />
+          Solo con stock
+        </label>
+      </div>
+
+      {(categoria !== "Todas" || uso || marca || color || busqueda ||
+        precioMin !== "" || precioMax !== "" || orden || soloStock) && (
+        <button
+          type="button"
+          className="limpiar-filtros"
+          onClick={limpiarFiltros}
+        >
+          Limpiar búsqueda y filtros
+        </button>
+      )}
+
+        </aside>
+
+        <div className="catalogo-resultados">
+          <div className="catalogo-barra">
+            <p role="status">
+              {!cargando && !error && !rangoInvalido
+                ? productosFiltrados.length + " productos"
+                : ""}
+            </p>
+
+                    <div className="filtros">
           <label htmlFor="orden-productos">
             Ordenar por:
           </label>
@@ -504,17 +676,22 @@ function Productos() {
             <option value="precio-desc">Mayor precio</option>
           </select>
         </div>
-      </div>
+          </div>
 
-      {(categoria !== "Todas" || marca || color || busqueda ||
-        precioMin !== "" || precioMax !== "" || orden) && (
-        <button
-          type="button"
-          className="limpiar-filtros"
-          onClick={limpiarFiltros}
-        >
-          Limpiar búsqueda y filtros
-        </button>
+      {filtrosActivos.length > 0 && (
+        <div className="catalogo-chips" aria-label="Filtros activos">
+          {filtrosActivos.map(filtro => (
+            <button
+              type="button"
+              key={filtro.campo + ":" + (filtro.valor || "")}
+              onClick={() => quitarFiltro(filtro)}
+              aria-label={"Quitar filtro " + filtro.etiqueta}
+            >
+              {filtro.etiqueta}
+              <span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
       )}
 
       {cargando ? (
@@ -528,13 +705,43 @@ function Productos() {
           El precio mínimo no puede superar al máximo.
         </p>
       ) : productosFiltrados.length === 0 ? (
-        <p className="sin-resultados" role="status">
-          No se encontraron productos con los filtros
-          seleccionados.
-        </p>
+        <div className="sin-resultados catalogo-vacio">
+          <img
+            src={estadoVacio}
+            alt=""
+            className="catalogo-vacio__imagen"
+          />
+          <h2>
+            {categoriasSeleccionadas.length > 0 &&
+            !productos.some(p =>
+              categoriasSeleccionadas.includes(p.categoria)
+            )
+              ? "¡Todavía hay mucho por descubrir!"
+              : busqueda.trim()
+                ? "No encontramos lo que buscás"
+                : "Ampliá tus opciones"}
+          </h2>
+          <p role="status">
+            {categoriasSeleccionadas.length > 0 &&
+            !productos.some(p =>
+              categoriasSeleccionadas.includes(p.categoria)
+            )
+              ? "Por el momento, no hay productos disponibles en esta categoría. Encontrá otras opciones en nuestro catálogo."
+              : busqueda.trim()
+                ? "Probá con otras palabras o explorá nuestras categorías para encontrar lo que necesitás."
+                : "No encontramos productos con los filtros seleccionados. Modificalos para descubrir más alternativas."}
+          </p>
+          <button
+            type="button"
+            className="limpiar-filtros"
+            onClick={limpiarFiltros}
+          >
+            Limpiar búsqueda y filtros
+          </button>
+        </div>
       ) : (
         <div className="productos-grid">
-          {productosFiltrados.map((producto) => (
+          {productosVisibles.map((producto) => (
             <ProductCard
               key={producto.id}
               producto={producto}
@@ -544,6 +751,48 @@ function Productos() {
           ))}
         </div>
       )}
+          {!cargando && !error && !rangoInvalido &&
+            totalPaginas > 1 && (
+              <nav
+                className="catalogo-paginacion"
+                aria-label="Paginación del catálogo"
+              >
+                <button
+                  type="button"
+                  disabled={paginaActual === 1}
+                  onClick={() => cambiarPagina(paginaActual - 1)}
+                >
+                  Anterior
+                </button>
+
+                {Array.from(
+                  { length: totalPaginas },
+                  (_, i) => i + 1
+                ).map(pagina => (
+                  <button
+                    type="button"
+                    key={pagina}
+                    aria-current={paginaActual === pagina
+                      ? "page"
+                      : undefined}
+                    aria-label={"Página " + pagina}
+                    onClick={() => cambiarPagina(pagina)}
+                  >
+                    {pagina}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={paginaActual === totalPaginas}
+                  onClick={() => cambiarPagina(paginaActual + 1)}
+                >
+                  Siguiente
+                </button>
+              </nav>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

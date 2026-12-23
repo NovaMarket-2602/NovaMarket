@@ -1,116 +1,138 @@
 # NovaMarket | E-commerce tecnológico
 
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react)
-![Vite](https://img.shields.io/badge/Vite-Build-646CFF?logo=vite)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)
 ![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js)
 ![Express](https://img.shields.io/badge/Express-API-000000?logo=express)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
-![License](https://img.shields.io/badge/License-MIT-green)
+![QA](https://img.shields.io/badge/QA-MVP_aprobado-success)
 
 ## Sobre el proyecto
 
-NovaMarket es una plataforma de comercio electrónico orientada
-a la venta de productos tecnológicos.
+NovaMarket es una plataforma de comercio electrónico
+orientada a productos tecnológicos y equipamiento para
+trabajar, estudiar y jugar.
 
-Proyecto de simulación laboral de ocho semanas impulsado por
-**Talently Lab — Equipo 2602**.
+Desarrollada durante ocho semanas de simulación laboral
+en Talently Lab — Equipo 2602.
 
-Su objetivo es desarrollar una experiencia de compra digital
-funcional, responsive y segura, integrando Frontend, Backend,
-base de datos, diseño UX/UI, análisis de datos y marketing.
+El proyecto integra Frontend, Backend, UX/UI, QA,
+Project Management, Marketing y Data Analytics.
 
-## Estado del proyecto
+## Estado del MVP
 
-| Entorno | Estado |
+Actualización: 23 de diciembre de 2026.
+
+| Área | Estado |
 |---|---|
-| Frontend DEMO | Validado localmente |
-| Aplicación Full Stack | Validada localmente |
-| Base de datos PostgreSQL | Conectada en QA |
-| Despliegue Frontend DEMO | Publicado en Vercel |
-| Despliegue Backend | Pendiente |
+| Frontend | Implementado |
+| Backend REST | Implementado |
+| Base de datos PostgreSQL | Operativa en QA |
+| Catálogo ampliado | 27 productos |
+| Frontend remoto | Vercel |
+| Backend remoto | Render |
+| Base de datos remota | Neon |
+| QA funcional del MVP | Aprobado el 22/12/2026 |
+| Entrega final | En preparación |
 
-Rama de integración: `integration/novamarket-qa`.
+El proyecto es educativo y utiliza operaciones simuladas.
+No procesa pagos reales.
 
-## Funcionalidades implementadas
+## Funcionalidades
 
 ### Experiencia de compra
 
-- Página de inicio con carrusel responsive.
-- Catálogo de productos tecnológicos.
-- Búsqueda y filtros por categoría.
-- Detalle individual de productos.
-- Carrito de compras.
-- Control de cantidades y disponibilidad.
-- Checkout de invitados en QA local.
-- Checkout de usuarios autenticados.
-- Confirmación de pedidos.
-- Pagos simulados.
+- Inicio con carrusel y categorías.
+- Catálogo de 27 productos en el entorno QA ampliado.
+- Búsqueda, filtros múltiples y ordenamiento.
+- Filtros por categoría, marca, uso, color, precio y stock.
+- Paginación y etiquetas de filtros activos.
+- Detalle de productos con galería de imágenes.
+- Selector de cantidades y productos relacionados.
+- Carrito de compras con validación de disponibilidad.
+- Checkout en tres pasos.
+- Confirmación de pedidos simulados.
+- Checkout de invitados restringido a entornos QA autorizados.
 
 ### Gestión de usuarios
 
-- Registro de clientes.
-- Inicio y cierre de sesión.
-- Autenticación mediante JWT.
+- Registro e inicio de sesión.
+- Autenticación JWT.
 - Persistencia de sesión.
 - Rutas protegidas por roles.
+- Menú de perfil responsive.
 - Historial y detalle de pedidos propios.
 
-### Panel de administración
+### Administración
 
-- Dashboard administrativo.
-- Gestión de productos.
-- Control de precios y stock.
+- Panel administrativo.
+- Gestión de productos, precios y stock.
 - Activación y desactivación de productos.
-- Gestión y consulta de pedidos.
-- Filtros por estado.
-- Confirmación y cancelación de pedidos.
-- Restitución de stock al cancelar pedidos pendientes.
+- Consulta y gestión de pedidos.
+- Actualización de estados.
+- Restitución de stock según las reglas de cancelación.
+
+### Comunicaciones
+
+- Correo de bienvenida.
+- Confirmación de pedidos autenticados.
+- Plantillas HTML de correo.
+- Integración con Brevo para pruebas controladas.
+- Envíos restringidos según configuración QA.
 
 ### Diseño y experiencia de usuario
 
-- Diseño adaptable a celulares, tablets y computadoras.
+- Interfaz responsive.
 - Identidad visual de NovaMarket.
-- Imágenes de productos ilustrativas cuando no hay imágenes oficiales.
-- Optimización de banners y recursos mediante WebP.
-- Controles de pausa y navegación del carrusel.
-- Adaptación de tablas de pedidos a tarjetas en dispositivos móviles.
+- Adaptación de los diseños de UX/UI.
+- Recursos visuales optimizados mediante WebP.
+- Estados de carga, error y resultados vacíos.
+- Navegación adaptable a dispositivos móviles.
 
-## Tecnologías utilizadas
+## Tecnologías
 
-| Área | Tecnologías |
+| Área | Stack |
 |---|---|
-| Frontend | React, Vite, JavaScript, CSS |
-| Navegación | React Router |
+| Frontend | React 19, Vite 8, JavaScript, CSS |
+| Navegación | React Router 7 |
 | Estado global | Context API |
 | Backend | Node.js, Express |
 | API | REST |
 | Base de datos | PostgreSQL |
-| Base de datos QA | Neon |
 | Autenticación | JWT, bcryptjs |
-| Seguridad | Helmet, CORS, express-validator, express-rate-limit |
-| Control de versiones | Git, GitHub |
-| Despliegue previsto | Vercel, Render |
+| Seguridad | Helmet, CORS, express-validator, rate limiting |
+| Correos | Brevo |
+| Despliegue | Vercel, Render, Neon |
+| Versionado | Git, GitHub |
 
 ## Arquitectura
 
 ```text
 Usuario
    |
-   v
-Frontend (React + Vite)
+Frontend — React + Vite
    |
-   | API REST / JSON / JWT
-   v
-Backend (Node.js + Express)
+API REST / JSON / JWT
    |
-   v
-PostgreSQL (Neon o entorno local)
+Backend — Node.js + Express
+   |
+PostgreSQL
 ```
 
 ## Estructura del repositorio
 
 ```text
 NovaMarket/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── utils/
+│   └── package.json
 ├── backend/
 │   ├── src/
 │   │   ├── config/
@@ -118,20 +140,11 @@ NovaMarket/
 │   │   ├── middleware/
 │   │   ├── models/
 │   │   ├── routes/
+│   │   ├── services/
 │   │   └── scripts/
 │   ├── server.js
 │   └── package.json
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   └── utils/
-│   ├── vercel.json
-│   └── package.json
+├── docs/
 └── README.md
 ```
 
@@ -139,263 +152,161 @@ NovaMarket/
 
 Requisitos:
 
-- Node.js compatible con Vite.
-- npm.
 - Git.
+- Node.js 22.24.0 o una versión compatible.
+- npm.
 - PostgreSQL para el modo Full Stack.
 
-Desde Git Bash:
+Clonar el repositorio oficial:
 
 ```bash
-git clone https://github.com/carlosreges/NovaMarket.git
+git clone https://github.com/NovaMarket-2602/NovaMarket.git
 cd NovaMarket
-git switch integration/novamarket-qa
 ```
 
-## Modo DEMO
+Utilizar la rama de entrega acordada por el equipo.
 
-Permite explorar el catálogo y realizar compras simuladas
-sin conectar el Backend ni la base de datos.
+### Modo DEMO local
 
 Desde la raíz del repositorio, en Git Bash:
 
 ```bash
 cd frontend
-npm install
+npm ci
 VITE_USAR_API=false npm run dev
 ```
 
-Abrir la URL indicada por Vite.
+Este modo utiliza datos de demostración y no requiere
+conexión con PostgreSQL.
 
-La autenticación y las funciones administrativas no están
-habilitadas en este modo.
+La autenticación y administración requieren el Backend.
 
-Para generar el build de la DEMO:
+### Modo Full Stack
 
-```bash
-VITE_USAR_API=false npm run build
-```
-
-## Modo Full Stack
-
-### Terminal 1: Backend
-
-Desde la raíz del repositorio:
+Terminal 1 — Backend, desde la raíz:
 
 ```bash
 cd backend
-npm install
+npm ci
 cp -n .env.example .env
 ```
 
-Completar las variables de entorno con la configuración
-correspondiente a una base de datos de desarrollo o QA.
-
-| Variable | Descripción |
-|---|---|
-| PORT | Puerto del servidor, por defecto 3000 |
-| NODE_ENV | Entorno de ejecución |
-| DATABASE_URL | Conexión PostgreSQL en la nube |
-| JWT_SECRET | Clave privada de autenticación |
-| JWT_EXPIRES_IN | Duración de los tokens |
-| FRONTEND_URL | Origen autorizado del Frontend |
-| SEED_QA | Habilitación de operaciones de QA |
-| QA_ADMIN_PASSWORD | Contraseña del administrador de prueba |
-| QA_CLIENT_PASSWORD | Contraseña del cliente de prueba |
-| TRUST_PROXY_HOPS | Cantidad de proxies confiables; 0 por defecto |
-
-También se admite PostgreSQL local mediante DB_HOST,
-DB_PORT, DB_USER, DB_PASSWORD y DB_NAME.
-
-Para una base nueva, revisar el esquema ubicado en
-`backend/src/config/schema.sql`.
-
-La inicialización y el seed deben realizarse únicamente
-sobre una base autorizada de desarrollo o QA, siguiendo
-las instrucciones del Backend.
-
-Iniciar el servidor:
+Configurar las variables de entorno y preparar una base
+de datos autorizada siguiendo la documentación Backend.
 
 ```bash
 npm run dev
 ```
 
-API local: http://localhost:3000
-
-Health check: http://localhost:3000/api/health
-
-### Terminal 2: Frontend
-
-Desde la raíz del repositorio:
+Terminal 2 — Frontend, desde la raíz:
 
 ```bash
 cd frontend
-npm install
+npm ci
+VITE_USAR_API=true VITE_API_URL=http://localhost:3000 npm run dev
 ```
 
-Crear el archivo `frontend/.env.local` con:
+El origen del Frontend debe coincidir con FRONTEND_URL
+en la configuración del Backend.
 
-```env
-VITE_USAR_API=true
-VITE_API_URL=http://localhost:3000
-```
+## Verificaciones Frontend
 
-Iniciar el Frontend:
+Desde frontend:
 
 ```bash
-npm run dev
+npm run lint
+npm run build
 ```
-
-Aplicación local: http://localhost:5173
 
 ## Seguridad
 
-El proyecto incorpora:
+El MVP incorpora:
 
-- Hash de contraseñas mediante bcrypt.
-- Autenticación JWT.
-- Autorización según roles.
+- Hash de contraseñas.
+- Autenticación y autorización por roles.
 - Consultas SQL parametrizadas.
-- Protección de endpoints administrativos.
 - Validación de datos de entrada.
+- Protección de endpoints administrativos.
 - Restricciones de acceso a pedidos ajenos.
-- Cabeceras de seguridad mediante Helmet.
-- Configuración de CORS.
-- Conexión cifrada a PostgreSQL en la nube.
-- Transacciones para gestionar pedidos y stock.
+- CORS y cabeceras de seguridad.
+- Límites de solicitudes.
+- Transacciones para pedidos y stock.
 - Idempotencia en el checkout de invitados.
-- Validación de configuración al iniciar en producción.
-- Límites de solicitudes de autenticación.
+- Validación de configuración de producción.
 
-| Operación | Límite por IP |
-|---|---|
-| Inicio de sesión | 10 solicitudes cada 15 minutos |
-| Registro | 5 solicitudes por hora |
+Las credenciales y archivos de entorno privados no deben
+incorporarse al repositorio.
 
-El checkout de invitados permanece restringido a QA local.
+El checkout de invitados debe habilitarse únicamente
+en entornos QA controlados.
 
-Las credenciales, archivos .env y claves privadas
-no deben incorporarse al repositorio.
+## Control de calidad
 
-## Pruebas y control de calidad
+El cierre funcional de QA del MVP fue informado
+el 22 de diciembre de 2026, sin observaciones bloqueantes.
 
-Resultados registrados durante la integración local
-del 3 de diciembre de 2026:
+El 23 de diciembre se realizó una revisión automatizada
+con Gitleaks 8.30.1:
 
-| Verificación | Resultado |
-|---|---|
-| Endpoints sin autenticación | 6/6 aprobadas |
-| Permisos del cliente | 7/7 aprobadas |
-| Privacidad entre clientes | 5/5 aprobadas |
-| Estabilidad básica de la API | 10/10 aprobadas |
-| Límites de autenticación | 18/18 aprobadas |
-| Total de estas series | 46/46 aprobadas |
-| Auditoría npm Frontend | 0 vulnerabilidades reportadas |
-| Auditoría npm Backend | 0 vulnerabilidades reportadas |
-| ESLint | Sin errores |
-| Build Frontend Full Stack | Exitoso |
-| Build Frontend DEMO | Exitoso |
-| Integración Git | Sin conflictos |
+- 102 commits analizados.
+- Sin secretos detectados.
+- Código de salida: 0.
 
-Estas comprobaciones corresponden al entorno local
-y no constituyen una auditoría integral de seguridad,
-accesibilidad o rendimiento.
+Estos resultados corresponden a las revisiones realizadas
+y no constituyen una certificación integral de seguridad.
 
-## Analítica y KPIs
+## Analítica
 
-Eventos instrumentados para pruebas locales:
+Eventos instrumentados para pruebas:
 
 - view_item_list
 - view_item
 - filter_applied
 - add_to_cart
 - remove_from_cart
+- view_cart
 - begin_checkout
+- purchase
 
-La integración con un proveedor de analítica externo
-todavía está pendiente.
+La instrumentación QA no equivale a una integración
+con un proveedor externo de analítica.
 
-### KPIs propuestos
-
-| KPI | Fórmula | Fuente prevista |
-|---|---|---|
-| Ticket promedio | Total de ventas / cantidad de compras | Pedidos |
-| Abandono de carrito | Carritos abandonados / total de carritos × 100 | Carts |
-
-Las definiciones y filtros de los KPIs deberán
-coordinarse con el equipo de análisis de datos.
-
-## Documentación adicional
-
-- [Documentación Backend](backend/README.md)
-- [Documentación Frontend](frontend/README.md)
-- [Componentes](frontend/src/components/README.md)
-- [Contextos](frontend/src/context/README.md)
-- [Rutas](frontend/src/routes/README.md)
+Los indicadores comerciales se elaboran con datos
+simulados y deben distinguirse de ventas reales.
 
 ## Despliegue
 
-### DEMO pública
-
-- Plataforma prevista: Vercel.
-- Framework: Vite.
-- Directorio: frontend.
-- Variable: VITE_USAR_API=false.
-- Directorio de salida: dist.
-
-**Demo disponible:** [Abrir NovaMarket](https://novamarket-2602-demo.vercel.app)
-
-Publicada el 3 de diciembre de 2026.
-
-### Entorno Full Stack
-
 - Frontend: Vercel.
 - Backend: Render.
-- Base de datos: PostgreSQL en Neon.
+- PostgreSQL: Neon.
 
-El despliegue remoto requiere validar el proxy,
-las credenciales, CORS y las protecciones contra abusos.
+El entorno Full Stack fue desplegado para QA.
 
-No se procesan pagos reales.
+La URL pública definitiva de entrega se incorporará
+una vez aprobada y verificada por el equipo.
 
-## Próximos pasos
+## Documentación técnica
 
-- Publicación de la DEMO completada.
-- Despliegue seguro del entorno Full Stack.
-- Validación del proxy remoto.
-- Preparación segura del checkout de invitados remoto.
-- Integración con Google Analytics.
-- Definición del semáforo de stock.
-- Pruebas del entorno publicado.
-- Documentación final y entrega al equipo.
+- [Frontend](frontend/README.md)
+- [Backend](backend/README.md)
 
 ## Equipo
 
-**Talently Lab — Equipo 2602**
+Talently Lab — Equipo 2602.
 
-Proyecto colaborativo con participación de las áreas de:
-
-- Project Management.
-- Frontend.
-- Backend.
-- UX/UI.
-- Análisis de datos.
-- Marketing.
-
-## Convenciones de trabajo
-
-- Commits al finalizar cada tarea.
-- Ramas independientes por funcionalidad.
-- Documentar las decisiones técnicas.
-- Priorizar la funcionalidad del MVP.
-- Revisar los errores completos antes de aplicar cambios.
-- Trabajar en bloques de tiempo definidos.
-- Coordinar las integraciones con el equipo.
-- Proteger la rama principal.
+| Integrante | Rol |
+|---|---|
+| María Laura Filco | Project Manager |
+| Cristina Noemí Carrizo | Frontend & Backend Developer |
+| Jorgelina Báez | UX/UI Designer |
+| Florencia Hinojosa | Data Analyst |
+| Rocío Villalba | QA Tester |
 
 ## Licencia
 
-MIT — Proyecto educativo y entorno de simulación laboral.
+Proyecto educativo de simulación laboral.
+La licencia definitiva queda sujeta a confirmación
+del equipo responsable.
 
 ---
 

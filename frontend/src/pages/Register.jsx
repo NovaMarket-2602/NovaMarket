@@ -74,7 +74,7 @@ function Register() {
     }
 
     if (datos.password !== datos.confirmPassword) {
-      setMensaje("Las contraseñas no coinciden.");
+      setMensaje("Las contraseñas no coinciden. Revisalas y volvé a intentar.");
       return;
     }
 
@@ -220,7 +220,7 @@ function Register() {
 
             {!authHabilitada && (
               <p className="login-mensaje" role="status">
-                El registro no está disponible en el modo demo.
+                El registro no está disponible en esta versión.
               </p>
             )}
 

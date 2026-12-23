@@ -6,7 +6,13 @@ import {
   listarCategoriasAdmin,
 } from "../services/adminService";
 
-function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
+function ProductoForm({
+  onCreado,
+  onCancelar,
+  productoEditar = null,
+  habilitarUso = false,
+  habilitarInventario = false,
+}) {
   const editando = Boolean(productoEditar);
   const { token } = useAuth();
 
@@ -57,6 +63,22 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
       return;
     }
 
+    const minimo = datos.min_stock === "" ? null : Number(datos.min_stock);
+    const maximo = datos.max_stock === "" ? null : Number(datos.max_stock);
+
+    if (habilitarInventario && (
+        (minimo === null) !== (maximo === null) ||
+        (minimo !== null && (
+            !Number.isInteger(minimo) ||
+            !Number.isInteger(maximo) ||
+            minimo < 0 || maximo <= 0 ||
+            maximo > 2147483647 || minimo > maximo
+        ))
+    )) {
+      setError("Configurá ambos límites correctamente.");
+      return;
+    }
+
     const producto = {
       name: datos.name.trim(),
       code: datos.code.trim(),
@@ -65,6 +87,13 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
       price: datos.price,
       regular_price: datos.regular_price || null,
       stock: Number(datos.stock),
+      ...(habilitarInventario && {
+        min_stock: minimo,
+        max_stock: maximo,
+      }),
+      ...(habilitarUso && {
+        usage_context: datos.usage_context || null,
+      }),
       brand: datos.brand.trim() || null,
       color: datos.color.trim() || null,
     };
@@ -148,6 +177,24 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
             ))}
           </select>
 
+          {habilitarUso && (
+            <>
+              <label htmlFor="producto-uso">
+                Uso del producto
+              </label>
+              <select
+                id="producto-uso"
+                name="usage_context"
+                defaultValue={productoEditar?.usage_context ?? ""}
+              >
+                <option value="">Sin clasificación</option>
+                <option value="OFFICE">Trabajo</option>
+                <option value="ESTUDIO">Estudio</option>
+                <option value="GAMING">Gaming</option>
+              </select>
+            </>
+          )}
+
           <label htmlFor="producto-descripcion">Descripción</label>
           <textarea
             id="producto-descripcion"
@@ -208,6 +255,36 @@ function ProductoForm({ onCreado, onCancelar, productoEditar = null }) {
             step="1"
             required
           />
+
+          {habilitarInventario && (
+            <>
+              <label htmlFor="producto-min-stock">
+                Punto de reorden
+              </label>
+              <input
+                id="producto-min-stock"
+                name="min_stock"
+                type="number"
+                min="0"
+                max="2147483647"
+                step="1"
+                defaultValue={productoEditar?.min_stock ?? ""}
+              />
+
+              <label htmlFor="producto-max-stock">
+                Stock máximo
+              </label>
+              <input
+                id="producto-max-stock"
+                name="max_stock"
+                type="number"
+                min="1"
+                max="2147483647"
+                step="1"
+                defaultValue={productoEditar?.max_stock ?? ""}
+              />
+            </>
+          )}
 
           <button
             className="admin-boton"

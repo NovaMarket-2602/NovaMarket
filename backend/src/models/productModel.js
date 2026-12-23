@@ -57,34 +57,62 @@ const productModel = {
         color,
         brand,
         code,
-        regular_price
+        regular_price,
+        usage_context,
+        min_stock,
+        max_stock
     }) {
+        const campos = [
+            'name',
+            'description',
+            'price',
+            'stock',
+            'category_id',
+            'image_url',
+            'color',
+            'brand',
+            'code',
+            'regular_price'
+        ];
+
+        const valores = [
+            name,
+            description,
+            price,
+            stock,
+            category_id,
+            image_url,
+            color,
+            brand,
+            code,
+            regular_price
+        ];
+
+        if (usage_context !== undefined) {
+            campos.push('usage_context');
+            valores.push(usage_context);
+        }
+
+        for (const [campo, valor] of Object.entries({
+            min_stock, max_stock
+        })) {
+            if (valor !== undefined) {
+                campos.push(campo);
+                valores.push(valor);
+            }
+        }
+
+        const parametros = valores.map(
+            (_, i) => '$' + (i + 1)
+        );
+
         const result = await pool.query(
-            `INSERT INTO products (
-                name,
-                description,
-                price,
-                stock,
-                category_id,
-                image_url,
-                color,
-                brand,
-                code,
-                regular_price
-            )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-            RETURNING *`, [
-                name,
-                description,
-                price,
-                stock,
-                category_id,
-                image_url,
-                color,
-                brand,
-                code,
-                regular_price
-            ]
+            'INSERT INTO products (' +
+            campos.join(', ') +
+            ') VALUES (' +
+            parametros.join(', ') +
+            ') RETURNING *',
+            valores
         );
 
         return result.rows[0];
@@ -107,7 +135,10 @@ const productModel = {
             'brand',
             'is_active',
             'code',
-            'regular_price'
+            'regular_price',
+            'usage_context',
+            'min_stock',
+            'max_stock'
         ];
 
         for (const [key, value] of Object.entries(updates)) {
@@ -129,6 +160,8 @@ const productModel = {
             UPDATE products
             SET ${fields.join(', ')}
             WHERE id = $${paramIndex}
+            AND (to_jsonb(products) ->> 'catalog_archived')
+                IS DISTINCT FROM 'true'
             RETURNING *
         `;
 
@@ -145,6 +178,8 @@ const productModel = {
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $1
              AND is_active = true
+             AND (to_jsonb(products) ->> 'catalog_archived')
+                 IS DISTINCT FROM 'true'
              RETURNING *`, [id]
         );
 

@@ -1,4 +1,8 @@
-const STORAGE_KEY = "novamarket-pedidos-demo";
+import { DEMO_AMPLIADA } from "../data/catalogoDemo";
+
+const STORAGE_KEY = DEMO_AMPLIADA
+    ? "novamarket-pedidos-demo-ampliado27"
+    : "novamarket-pedidos-demo";
 
 export function listarPedidosDemo() {
     const guardados = localStorage.getItem(STORAGE_KEY);

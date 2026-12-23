@@ -67,21 +67,34 @@
 .hero-carousel__indicadores {
     display: flex;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 0;
+    gap: 4px;
+    padding: 0;
 }
 
 .hero-carousel__punto {
-    width: 11px;
-    height: 11px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: #a5b4c8;
+    border-radius: 8px;
+    background: transparent;
     cursor: pointer;
 }
 
-.hero-carousel__punto--activo {
+.hero-carousel__punto::before {
+    content: "";
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #a5b4c8;
+}
+
+.hero-carousel__punto--activo::before {
     width: 28px;
     border-radius: 8px;
     background: #1769e0;

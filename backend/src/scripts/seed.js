@@ -41,6 +41,28 @@ async function seed() {
             "SELECT pg_advisory_xact_lock(2602, 1)"
         );
 
+        // Impedir que el seed anterior se ejecute
+        // sobre un catalogo versionado.
+        await client.query(
+            "LOCK TABLE products IN SHARE ROW EXCLUSIVE MODE"
+        );
+
+        const versionado = await client.query(
+            `SELECT EXISTS (
+                SELECT 1
+                FROM pg_attribute
+                WHERE attrelid = 'products'::regclass
+                  AND attname = 'catalog_version'
+                  AND NOT attisdropped
+            ) AS versionado`
+        );
+
+        if (versionado.rows[0]?.versionado !== false) {
+            throw new Error(
+                "Seed anterior bloqueado: catalogo versionado."
+            );
+        }
+
         // Categorías oficiales de NovaMarket.
         const categorias = [
             "Computación",

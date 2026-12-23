@@ -6,13 +6,52 @@ import banner1 from "../assets/banners/banner-1.webp";
 import banner2 from "../assets/banners/banner-2.webp";
 import banner3 from "../assets/banners/banner-3.webp";
 
+import categoriaBanner0 from "../assets/diseno-final/banner-computacion.webp";
+import categoriaBanner1 from "../assets/diseno-final/banner-perifericos.webp";
+import categoriaBanner2 from "../assets/diseno-final/banner-muebles.webp";
+import categoriaBanner3 from "../assets/diseno-final/banner-almacenamientoexterno.webp";
+import categoriaBanner4 from "../assets/diseno-final/banner-accesorios.webp";
+
 import "./HeroCarousel.css";
 
-const banners = [
+const bannersAnteriores = [
   { imagen: banner1, descripcion: "Promoción tecnológica NovaMarket 1" },
   { imagen: banner2, descripcion: "Promoción tecnológica NovaMarket 2" },
   { imagen: banner3, descripcion: "Promoción tecnológica NovaMarket 3" },
 ];
+
+const bannersAmpliados = [
+  {
+    imagen: categoriaBanner0,
+    descripcion: "Explorá Computación",
+    destino: "/productos?categoria=Computaci%C3%B3n",
+  },
+  {
+    imagen: categoriaBanner1,
+    descripcion: "Explorá Periféricos",
+    destino: "/productos?categoria=Perif%C3%A9ricos",
+  },
+  {
+    imagen: categoriaBanner2,
+    descripcion: "Explorá Muebles",
+    destino: "/productos?categoria=Muebles",
+  },
+  {
+    imagen: categoriaBanner3,
+    descripcion: "Explorá Almacenamiento externo",
+    destino: "/productos?categoria=Almacenamiento%20externo",
+  },
+  {
+    imagen: categoriaBanner4,
+    descripcion: "Explorá Accesorios",
+    destino: "/productos?categoria=Accesorios",
+  }
+];
+
+const banners =
+  import.meta.env.VITE_CATALOGO_AMPLIADO === "true"
+    ? bannersAmpliados
+    : bannersAnteriores;
 
 function HeroCarousel() {
   const [activo, setActivo] = useState(0);
@@ -48,7 +87,7 @@ function HeroCarousel() {
         {banners.map((banner, indice) => (
           <Link
             key={banner.imagen}
-            to="/productos"
+            to={banner.destino ?? "/productos"}
             className={`hero-carousel__slide ${
               indice === activo ? "hero-carousel__slide--activo" : ""
             }`}

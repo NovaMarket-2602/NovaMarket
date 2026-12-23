@@ -22,13 +22,28 @@ function Login() {
 
     setMensaje("");
 
-    if (!email.trim() || !password.trim()) {
-      setMensaje("Completá todos los campos.");
+    if (!email.trim() && !password.trim()) {
+      setMensaje("Ingresá tu correo electrónico y contraseña para continuar.");
+      return;
+    }
+
+    if (!email.trim()) {
+      setMensaje("Ingresá tu correo electrónico.");
+      return;
+    }
+
+    if (!password.trim()) {
+      setMensaje("Ingresá tu contraseña.");
+      return;
+    }
+
+    if (!email.includes("@")) {
+      setMensaje("Falta el @ en tu correo. Ejemplo: nombre@correo.com.");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setMensaje("Ingresá un correo electrónico válido.");
+      setMensaje("Revisá tu correo electrónico. Asegurate de que esté escrito correctamente.");
       return;
     }
 
@@ -42,7 +57,9 @@ function Login() {
       setMensaje(
         error instanceof TypeError
           ? "No pudimos conectar con el servidor. Intentá nuevamente."
-          : error.message
+          : error.status === 401
+            ? "El correo electrónico o la contraseña no son correctos. Revisalos e intentá de nuevo."
+            : error.message
       );
     } finally {
       setProcesando(false);
@@ -115,7 +132,7 @@ function Login() {
 
             {!authHabilitada && (
               <p className="login-mensaje" role="status">
-                El inicio de sesión no está disponible en el modo demo.
+                El inicio de sesión no está disponible en esta versión.
               </p>
             )}
 

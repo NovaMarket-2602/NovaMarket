@@ -31,3 +31,25 @@ Thumbs.db
 
 # ===== Entorno local de desarrollo =====
 .env.local
+# ===== Seguridad y configuraciones privadas =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ===== Respaldos de bases de datos =====
+*.dump
+*.bak
+*.backup
+*.sql.gz
+
+# ===== Configuracion local de despliegue =====
+.vercel/
+
+# ===== Archivos temporales de QA =====
+frontend/vite.qa-temporal.config.mjs
+*gitleaks*.json
+*auditoria-seguridad*.json

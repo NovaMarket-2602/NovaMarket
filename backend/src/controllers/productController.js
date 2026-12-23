@@ -72,7 +72,10 @@ function validarProducto(datos, creacion = false) {
         'color',
         'brand',
         'code',
-        'regular_price'
+        'regular_price',
+        'usage_context',
+        'min_stock',
+        'max_stock'
     ];
 
     if (!creacion) {
@@ -103,6 +106,29 @@ function validarProducto(datos, creacion = false) {
                 producto.regular_price = valor === null ?
                     null :
                     validarPrecio(valor, 'Precio regular');
+                break;
+
+            case 'usage_context':
+                if (
+                    valor !== null &&
+                    !['OFFICE', 'ESTUDIO', 'GAMING'].includes(valor)
+                ) {
+                    errorValidacion('Uso del producto invalido.');
+                }
+
+                producto.usage_context = valor;
+                break;
+
+            case 'min_stock':
+            case 'max_stock':
+                if (
+                    valor !== null &&
+                    !enteroValido(valor, campo === 'min_stock' ? 0 : 1)
+                ) {
+                    errorValidacion('Limite de inventario invalido.');
+                }
+
+                producto[campo] = valor === null ? null : Number(valor);
                 break;
 
             case 'stock':
@@ -182,6 +208,20 @@ function validarProducto(datos, creacion = false) {
         }
     } else if (Object.keys(producto).length === 0) {
         errorValidacion('No hay campos para actualizar.');
+    }
+
+    const minimo = producto.min_stock;
+    const maximo = producto.max_stock;
+
+    if (
+        (creacion || minimo !== undefined) &&
+        (creacion || maximo !== undefined) &&
+        (
+            ((minimo == null) !== (maximo == null)) ||
+            (minimo != null && maximo != null && minimo > maximo)
+        )
+    ) {
+        errorValidacion('Configura ambos limites y verifica que el minimo no supere al maximo.');
     }
 
     return producto;
@@ -357,6 +397,17 @@ const productController = {
             );
 
             if (!product) {
+                const existente = await productModel.getById(
+                    Number(id)
+                );
+
+                if (existente?.catalog_archived === true) {
+                    return res.status(409).json({
+                        success: false,
+                        message: 'El producto pertenece al catalogo historico y no puede modificarse.'
+                    });
+                }
+
                 return res.status(404).json({
                     success: false,
                     message: 'Producto no encontrado'
@@ -390,6 +441,17 @@ const productController = {
             const product = await productModel.delete(Number(id));
 
             if (!product) {
+                const existente = await productModel.getById(
+                    Number(id)
+                );
+
+                if (existente?.catalog_archived === true) {
+                    return res.status(409).json({
+                        success: false,
+                        message: 'El producto pertenece al catalogo historico y no puede modificarse.'
+                    });
+                }
+
                 return res.status(404).json({
                     success: false,
                     message: 'Producto no encontrado o ya desactivado'

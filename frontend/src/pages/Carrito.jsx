@@ -10,6 +10,7 @@ function Carrito() {
     carrito,
     actualizarCantidad,
     eliminarProducto,
+    vaciarCarrito,
     total,
     carritoAutenticado,
     cargando,
@@ -25,6 +26,24 @@ function Carrito() {
 
   const vistaRegistrada = useRef(false);
 
+  const stockInsuficiente = carrito.some(item => {
+    const stock = Number(item.stock);
+    const cantidad = Number(item.cantidad);
+
+    return !Number.isFinite(stock) ||
+      !Number.isInteger(cantidad) ||
+      cantidad < 1 ||
+      cantidad > stock;
+  });
+
+  function confirmarVaciado() {
+    if (ocupado || carrito.length === 0) return;
+
+    if (window.confirm("¿Querés eliminar todos los productos de tu carrito?")) {
+      vaciarCarrito();
+    }
+  }
+
   // Registrar una visita al carrito por montaje.
   // No volver a registrar por cambios de cantidad.
   useEffect(() => {
@@ -35,6 +54,7 @@ function Carrito() {
     registrarEvento("view_cart", {
       items: carrito.map((producto) => ({
         item_id: producto.codigo ?? String(producto.id),
+        catalog_version: producto.versionCatalogo ?? "legacy",
         item_name: producto.nombre,
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
@@ -52,7 +72,20 @@ function Carrito() {
 
   return (
     <section className="carrito">
-      <h1>Mi carrito de compras</h1>
+      <div className="carrito-encabezado">
+        <h1>Mi carrito de compras</h1>
+
+        {carrito.length > 0 && (
+          <button
+            type="button"
+            className="carrito-vaciar"
+            disabled={ocupado}
+            onClick={confirmarVaciado}
+          >
+            Vaciar carrito
+          </button>
+        )}
+      </div>
 
       {carritoAutenticado && (
         <p>Tu carrito se guarda en tu cuenta.</p>
@@ -72,7 +105,7 @@ function Carrito() {
             {errorCarga}
           </p>
           <button type="button" onClick={recargarCarrito}>
-            Reintentar conexion
+            Reintentar conexión
           </button>
         </div>
       )}
@@ -92,12 +125,10 @@ function Carrito() {
             🛒
           </div>
 
-          <h2>Tu carrito está vacío</h2>
+          <h2>Tu próxima compra empieza acá</h2>
 
           <p>
-            Todavía no agregaste productos.
-            Explorá nuestro catálogo y encontrá
-            lo que necesitás.
+            Encontrá la tecnología y el equipamiento que necesitás para trabajar, estudiar y jugar.
           </p>
 
           <Link
@@ -136,7 +167,25 @@ function Carrito() {
                     <h2>{item.nombre}</h2>
 
                     <p>
-                      Precio: {formatoPrecio(item.precio)}
+                      Precio unitario: {formatoPrecio(item.precio)}
+                    </p>
+
+                    <p className={
+                      !Number.isFinite(stock) || stock < cantidad
+                        ? "producto-sin-stock"
+                        : stock <= 3
+                          ? "detalle-stock-bajo"
+                          : "producto-disponible"
+                    }>
+                      {!Number.isFinite(stock)
+                        ? "Disponibilidad no confirmada"
+                        : stock <= 0
+                          ? "Sin stock"
+                          : stock < cantidad
+                            ? "Stock insuficiente"
+                            : stock <= 3
+                              ? "Últimas " + stock + (stock === 1 ? " unidad" : " unidades")
+                              : "En stock"}
                     </p>
 
                     <div className="carrito-cantidad">
@@ -165,6 +214,7 @@ function Carrito() {
                           disabled={ocupado}
                           readOnly={Boolean(carritoAutenticado)}
                           min="1"
+                          step="1"
                           max={item.stock}
                           value={item.cantidad}
                           onChange={(e) =>
@@ -178,7 +228,8 @@ function Carrito() {
                         <button
                           type="button"
                           disabled={
-                            ocupado || Number.isFinite(stock) &&
+                            ocupado ||
+                            !Number.isFinite(stock) ||
                             cantidad >= stock
                           }
                           aria-label={`Aumentar cantidad de ${item.nombre}`}
@@ -220,25 +271,42 @@ function Carrito() {
           <aside className="carrito-resumen">
             <h2>Resumen de compra</h2>
 
+            <div className="carrito-resumen-subtotal">
+              <span>Subtotal</span>
+              <strong>{formatoPrecio(total)}</strong>
+            </div>
+
+            <p className="carrito-envio">
+              El envío no está incluido en esta versión.
+            </p>
+
             <div className="carrito-total">
               <span>Total</span>
               <strong>{formatoPrecio(total)}</strong>
             </div>
 
-            {ocupado ? (
+            {stockInsuficiente && (
+              <p className="mensaje-error" role="alert">
+                Revisá las cantidades de los productos antes de continuar.
+              </p>
+            )}
+
+            {ocupado || stockInsuficiente ? (
               <button
                 type="button"
                 className="carrito-boton"
                 disabled
               >
-                Actualizando carrito...
+                {ocupado
+                  ? "Actualizando carrito..."
+                  : "Finalizar compra"}
               </button>
             ) : (
               <Link
                 to="/checkout"
                 className="carrito-boton"
               >
-                Continuar al checkout
+                Finalizar compra
               </Link>
             )}
 
@@ -246,7 +314,7 @@ function Carrito() {
               to="/productos"
               className="carrito-seguir"
             >
-              Seguir explorando productos
+              Seguir comprando
             </Link>
           </aside>
         </div>
