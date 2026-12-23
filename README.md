@@ -294,15 +294,13 @@ una vez aprobada y verificada por el equipo.
 
 Talently Lab — Equipo 2602.
 
-Proyecto colaborativo integrado por las áreas de:
-
-- Project Management.
-- Frontend.
-- Backend.
-- UX/UI.
-- QA.
-- Data Analytics.
-- Marketing.
+| Integrante | Rol |
+|---|---|
+| María Laura Filco | Project Manager |
+| Cristina Noemí Carrizo | Frontend & Backend Developer |
+| Jorgelina Báez | UX/UI Designer |
+| Florencia Hinojosa | Data Analyst |
+| Rocío Villalba | QA Tester |
 
 ## Licencia
 
