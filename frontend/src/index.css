@@ -54,7 +54,7 @@ header a {
 }
 
 header a:hover {
-    color: #93b4ff;
+    color: #5AC9F8;
 }
 
 main {
@@ -217,7 +217,7 @@ header {
 }
 
 header a:hover {
-    color: var(--color-accent);
+    color: #5AC9F8;
 }
 
 
