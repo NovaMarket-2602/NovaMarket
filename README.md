@@ -282,8 +282,9 @@ simulados y deben distinguirse de ventas reales.
 
 El entorno Full Stack fue desplegado para QA.
 
-La URL pública definitiva de entrega se incorporará
-una vez aprobada y verificada por el equipo.
+**Aplicación pública:** [NovaMarket](https://novamarket-2602-demo.vercel.app)
+
+Entorno demostrativo con pagos simulados.
 
 ## Documentación técnica
 
