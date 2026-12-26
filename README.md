@@ -89,6 +89,16 @@ No procesa pagos reales.
 - Estados de carga, error y resultados vacíos.
 - Navegación adaptable a dispositivos móviles.
 
+**Prototipo navegable de UX/UI**
+
+[Ver prototipo de NovaMarket en Figma](https://www.figma.com/proto/zftOMb1CvF2CcpCq2rudB3/NovaMarket?node-id=376-8866&p=f&t=RULroCdZMONmRl6G-1&scaling=scale-down&content-scaling=fixed&page-id=18%3A5&starting-point-node-id=376%3A8866&show-proto-sidebar=1)
+
+Diseño realizado por Jorgelina Báez (UX/UI Designer).
+
+El prototipo constituye una referencia de diseño e incluye
+propuestas de evolución futura que no forman parte del
+alcance definitivo del MVP validado por QA.
+
 ## Tecnologías
 
 | Área | Stack |
