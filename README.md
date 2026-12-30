@@ -305,14 +305,14 @@ Entorno demostrativo con pagos simulados.
 
 Talently Lab — Equipo 2602.
 
-| Integrantes | Rol |
-|---|---|
-| María Laura Filco | Project Manager |
-| Rocio Alonso | Marketing |
-| Cristina Noemí Carrizo | Frontend & Backend Developer |
-| Jorgelina Báez | UX/UI Designer |
-| Florencia Hinojosa | Data Analyst |
-| Rocío Villalba | QA Tester |
+| Integrantes | Rol | LinkedIn |
+|---|---|---|
+| María Laura Filco | Project Manager | [Ver perfil](https://www.linkedin.com/in/lic-maria-laura-filco) |
+| Rocío Alonso | Marketing | [Ver perfil](https://www.linkedin.com/in/rociolorenaalonso/) |
+| Cristina Noemí Carrizo | Frontend & Backend Developer | [Ver perfil](https://www.linkedin.com/in/cristina-noem%C3%AD-carrizo-4aa29249/) |
+| Jorgelina Báez | UX/UI Designer | [Ver perfil](https://www.linkedin.com/in/jorgelinabaez/) |
+| Florencia Hinojosa | Data Analyst | [Ver perfil](https://www.linkedin.com/in/florencia-b-hinojosa-2b30ba228/) |
+| Rocío Villalba | QA Tester | [Ver perfil](https://www.linkedin.com/in/rocio-villalba03/) |
 
 ## Licencia
 
