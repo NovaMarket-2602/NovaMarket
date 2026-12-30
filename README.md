@@ -33,7 +33,7 @@ Actualización: 23 de diciembre de 2026.
 | Backend remoto | Render |
 | Base de datos remota | Neon |
 | QA funcional del MVP | Aprobado el 22/12/2026 |
-| Entrega final | En preparación |
+| Entrega final | 24/12/2026 |
 
 El proyecto es educativo y utiliza operaciones simuladas.
 No procesa pagos reales.
